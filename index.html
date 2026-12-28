@@ -18,8 +18,13 @@
 <meta name="copyright" content="Copyright (c) 2026 Natallia Stryhun. All rights reserved.">
 
 <!-- Google Analytics 4 -->
-<script async src="https://googletagmanager.com"></script>
 <script>
+  (function() {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://googletagmanager.com' + '/gtag/js?id=G-4HSWKC99DK';
+    document.head.appendChild(s);
+  })();
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
