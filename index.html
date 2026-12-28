@@ -72,7 +72,6 @@
     min-height: 100vh;
   }
 
-  /* Вкладки месяцев сверху */
   .months-bar {
     position: sticky;
     top: 0;
@@ -109,7 +108,6 @@
     box-shadow: 0 2px 8px rgba(107, 142, 78, 0.25);
   }
 
-  /* Баннер напоминаний и кнопка Итогов года */
   .top-banners {
     padding: 12px 16px 0;
     display: flex;
@@ -159,7 +157,6 @@
     box-shadow: 0 4px 14px rgba(107, 142, 78, 0.3);
   }
 
-  /* Контейнер карточек */
   .cards-container {
     padding: 14px 16px 16px;
     display: flex;
@@ -175,7 +172,6 @@
     line-height: 1.5;
   }
 
-  /* Карточка растения/зоны */
   .card {
     background-color: var(--card-bg);
     border: 1.5px solid var(--border-color);
@@ -235,7 +231,6 @@
     margin-top: -2px;
   }
 
-  /* Кнопки управления карточкой */
   .card-controls {
     display: flex;
     align-items: center;
@@ -273,7 +268,6 @@
     background-color: #fdf2f2;
   }
 
-  /* Тело карточки */
   .card-body {
     display: block;
   }
@@ -281,7 +275,6 @@
     display: none;
   }
 
-  /* Табличка календаря */
   .calendar-table {
     width: 100%;
     border-collapse: separate;
@@ -327,7 +320,6 @@
     display: block;
   }
 
-  /* Индикаторы событий внутри ячейки */
   .dots {
     display: flex;
     justify-content: center;
@@ -344,7 +336,6 @@
   .dot.feed { background-color: var(--feed-color); }
   .dot.treat { background-color: var(--treat-color); }
 
-  /* Блок статистики поливов */
   .stats-box {
     margin-top: 12px;
     padding: 9px 12px;
@@ -367,7 +358,6 @@
     color: #1f4e6d;
   }
 
-  /* Блок списка обработок и препаратов */
   .treatments-box {
     margin-top: 8px;
     padding: 9px 12px;
@@ -399,7 +389,6 @@
     font-size: 12px;
   }
 
-  /* Легенда под календарем */
   .legend {
     display: flex;
     gap: 12px;
@@ -416,7 +405,6 @@
     gap: 4px;
   }
 
-  /* Кнопки резервного копирования внизу */
   .backup-bar {
     display: flex;
     justify-content: center;
@@ -438,7 +426,6 @@
     background-color: var(--accent-light);
   }
 
-  /* Список быстрых снимков */
   .snapshot-item {
     display: flex;
     justify-content: space-between;
@@ -465,7 +452,6 @@
     cursor: pointer;
   }
 
-  /* Карточка Итогов года */
   .wrapped-card {
     background: linear-gradient(145deg, #f3f7ed 0%, #dce6cf 100%);
     border: 2px solid #b8c9a3;
@@ -514,7 +500,6 @@
     border: 1px solid var(--border-color);
   }
 
-  /* Копирайт внизу страницы */
   .app-footer {
     text-align: center;
     padding: 10px 16px 20px;
@@ -532,7 +517,6 @@
     text-underline-offset: 3px;
   }
 
-  /* Кнопка плюсика */
   .fab-add {
     position: fixed;
     bottom: 24px;
@@ -557,7 +541,6 @@
     transform: scale(0.92);
   }
 
-  /* Модальные окна */
   .modal-overlay {
     position: fixed;
     inset: 0;
@@ -610,7 +593,6 @@
     border-radius: 14px;
   }
 
-  /* Переключатель Растение / Зона */
   .type-selector {
     display: flex;
     background-color: var(--bg-olive);
@@ -648,7 +630,6 @@
     border-color: var(--accent);
   }
 
-  /* Чекбоксы ухода за растением */
   .care-option {
     display: flex;
     align-items: center;
@@ -711,16 +692,10 @@
 </head>
 <body>
 
-  <!-- Вкладки месяцев -->
   <div class="months-bar" id="monthsBar"></div>
-
-  <!-- Верхние баннеры (Напоминания и Итоги года) -->
   <div class="top-banners" id="topBanners"></div>
-
-  <!-- Список карточек -->
   <div class="cards-container" id="cardsContainer"></div>
 
-  <!-- Резервное копирование (быстрые снимки + файл) -->
   <div class="backup-bar">
     <button class="backup-btn" onclick="openSnapshotsModal()">📸 Снимки</button>
     <button class="backup-btn" onclick="exportBackup()">💾 В файл</button>
@@ -728,17 +703,14 @@
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
   </div>
 
-  <!-- Копирайт -->
   <footer class="app-footer">
     <button class="copyright-link" onclick="openCopyrightModal()">
       © 2026 FloraRhythm by Natallia Stryhun. All rights reserved.
     </button>
   </footer>
 
-  <!-- Кнопка добавления -->
   <button class="fab-add" id="openAddModalBtn" title="Добавить карточку">+</button>
 
-  <!-- Модальное окно: Добавление карточки -->
   <div class="modal-overlay" id="addCardModal">
     <div class="modal-sheet">
       <div class="modal-title">Новая карточка</div>
@@ -754,30 +726,24 @@
     </div>
   </div>
 
-  <!-- Модальное окно: Выбор действий на день -->
   <div class="modal-overlay" id="dayModal">
     <div class="modal-sheet">
       <div class="modal-title" id="dayModalTitle">15 мая</div>
-      
       <label class="care-option" id="optWater">
         <span class="care-label"><span class="dot water" style="width:10px;height:10px;"></span> Полив</span>
         <input type="checkbox" class="care-checkbox" id="chkWater">
       </label>
-
       <label class="care-option" id="optFeed">
         <span class="care-label"><span class="dot feed" style="width:10px;height:10px;"></span> Подкормка</span>
         <input type="checkbox" class="care-checkbox" id="chkFeed">
       </label>
-
       <label class="care-option" id="optTreat">
         <span class="care-label"><span class="dot treat" style="width:10px;height:10px;"></span> Обработка</span>
         <input type="checkbox" class="care-checkbox" id="chkTreat">
       </label>
-
       <div class="drug-input-wrap" id="drugInputWrap">
         <input type="text" class="text-input" id="drugNameInput" placeholder="Название препарата (напр. Фитоверм)">
       </div>
-
       <div class="modal-actions">
         <button class="btn btn-cancel" onclick="closeModal('dayModal')">Закрыть</button>
         <button class="btn btn-save" id="saveDayBtn">Сохранить</button>
@@ -785,7 +751,6 @@
     </div>
   </div>
 
-  <!-- Модальное окно: Быстрые локальные снимки -->
   <div class="modal-overlay" id="snapshotsModal">
     <div class="modal-sheet">
       <div class="modal-title">📸 Локальные снимки</div>
@@ -800,7 +765,6 @@
     </div>
   </div>
 
-  <!-- Модальное окно: Итоги года -->
   <div class="modal-overlay" id="wrappedModal">
     <div class="modal-sheet">
       <div class="modal-title" id="wrappedModalTitle">✨ Итоги года</div>
@@ -812,7 +776,6 @@
     </div>
   </div>
 
-  <!-- Модальное окно: Подтверждение удаления -->
   <div class="modal-overlay" id="deleteConfirmModal">
     <div class="modal-sheet">
       <div class="modal-title">Удалить карточку?</div>
@@ -824,7 +787,6 @@
     </div>
   </div>
 
-  <!-- Модальное окно: Авторские права -->
   <div class="modal-overlay" id="copyrightModal">
     <div class="modal-sheet">
       <div class="modal-title">🌱 FloraRhythm</div>
@@ -842,7 +804,7 @@
     </div>
   </div>
 
-<script>
+  <script>
   const MONTHS = [
     'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
     'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
@@ -905,7 +867,6 @@
     return `${n} раз`;
   }
 
-  // Анализ поливов и проверка, не пора ли полить
   function analyzeWatering(card) {
     const waterDates = [];
     for (const [key, ev] of Object.entries(card.events)) {
@@ -946,22 +907,19 @@
     return { count: waterDates.length, lastText, freqText, avgDays, daysSinceLast, isDue };
   }
 
-  // Проверка дат для Итогов года (30, 31 декабря или 1 января)
   function getWrappedTargetYear() {
     const now = new Date();
-    const m = now.getMonth(); // 11 = декабрь, 0 = январь
+    const m = now.getMonth();
     const d = now.getDate();
     if (m === 11 && (d === 30 || d === 31)) return now.getFullYear();
     if (m === 0 && d === 1) return now.getFullYear() - 1;
     return null;
   }
 
-  // Верхние баннеры (Напоминания + Итоги года)
   function renderTopBanners() {
     const box = document.getElementById('topBanners');
     box.innerHTML = '';
 
-    // 1. Баннер Итогов года (30, 31 дек и 1 янв)
     const wrappedYear = getWrappedTargetYear();
     if (wrappedYear !== null) {
       const btn = document.createElement('button');
@@ -974,7 +932,6 @@
       box.appendChild(btn);
     }
 
-    // 2. Умное напоминание о поливах
     const dueCards = cards.filter(c => analyzeWatering(c).isDue);
     const notifSupported = ('Notification' in window);
     const notifGranted = notifSupported && Notification.permission === 'granted';
@@ -1255,7 +1212,6 @@
     openModal('copyrightModal');
   }
 
-  // --- Быстрые локальные снимки ---
   function openSnapshotsModal() {
     renderSnapshotsList();
     openModal('snapshotsModal');
@@ -1270,7 +1226,7 @@
       count: cards.length,
       data: JSON.stringify(cards)
     });
-    if (snapshots.length > 5) snapshots.pop(); // Храним до 5 последних снимков
+    if (snapshots.length > 5) snapshots.pop();
     saveSnapshots();
     renderSnapshotsList();
     trackEvent('create_snapshot');
@@ -1311,7 +1267,6 @@
     `).join('');
   }
 
-  // --- Итоги года и генерация PNG-картинки ---
   let currentWrappedStats = null;
 
   function calculateYearlyStats(year) {
@@ -1381,11 +1336,9 @@
     canvas.height = 1350;
     const ctx = canvas.getContext('2d');
 
-    // Фон
     ctx.fillStyle = '#eef2e6';
     ctx.fillRect(0, 0, 1080, 1350);
 
-    // Внутренняя карточка
     ctx.fillStyle = '#ffffff';
     roundRect(ctx, 80, 100, 920, 1150, 56);
     ctx.fill();
@@ -1393,7 +1346,6 @@
     ctx.lineWidth = 6;
     ctx.stroke();
 
-    // Бейдж
     ctx.fillStyle = '#6b8e4e';
     roundRect(ctx, 340, 170, 400, 64, 32);
     ctx.fill();
@@ -1402,12 +1354,10 @@
     ctx.textAlign = 'center';
     ctx.fillText(`FloraRhythm · ${st.year}`, 540, 212);
 
-    // Заголовок
     ctx.fillStyle = '#2d3624';
     ctx.font = 'bold 54px sans-serif';
     ctx.fillText('Итоги зеленого года', 540, 320);
 
-    // Блоки цифр
     const items = [
       { icon: '💧', num: st.waterCount, label: 'Поливов проведено', color: '#4aa3df' },
       { icon: '🌿', num: st.feedCount, label: 'Подкормок сделано', color: '#e69d45' },
@@ -1434,7 +1384,6 @@
       ctx.fillText(String(item.num), 870, y + 102);
     });
 
-    // Любимое растение
     ctx.textAlign = 'center';
     ctx.fillStyle = '#dce5d0';
     roundRect(ctx, 150, 990, 780, 130, 32);
@@ -1446,7 +1395,6 @@
       : `🌱 Всего карточек под уходом: ${st.totalCards}`;
     ctx.fillText(favLine, 540, 1068);
 
-    // Подпись внизу
     ctx.fillStyle = '#727d67';
     ctx.font = '24px sans-serif';
     ctx.fillText('FloraRhythm by Natallia Stryhun', 540, 1195);
@@ -1580,24 +1528,28 @@
         if (Array.isArray(imported)) {
           cards = imported;
           saveData();
-          render
-          Cards();
+          renderCards();
           alert('Записи успешно восстановлены!');
         } else {
-            alert('Неверный формат файла');
+          alert('Неверный формат файла');
         }
-        } catch (err) {
-            alert('Ошибка при чтении файла');
-        }
-      };
+      } catch (err) {
+        alert('Ошибка при чтении файла');
+      }
+    };
     reader.readAsText(file);
     event.target.value = '';
   }
+
   document.querySelectorAll('.modal-overlay').forEach(overlay => {
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) overlay.classList.remove('open');
-      });
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
   });
-renderMonths();
-renderCards();
-checkAndFireNotification(false);
+
+  renderMonths();
+  renderCards();
+  checkAndFireNotification(false);
+</script>
+</body>
+</html>
