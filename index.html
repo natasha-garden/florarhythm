@@ -37,8 +37,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="FloraRhythm">
 <meta name="theme-color" content="#eef2e6">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%236b8e4e%22/><text y=%22.9em%22 font-size=%2270%22 x=%2215%22>🌱</text></svg>">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%236b8e4e%22/><text y=%22.9em%22 font-size=%2270%22 x=%2215%22>🌱</text></svg>">
+<link id="appIcon" rel="icon" href="">
+<link id="appleIcon" rel="apple-touch-icon" href="">
+<script>
+  (function() {
+    var svg = '<svg xmlns="http://w3.org' + '/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#6b8e4e"/><text y=".9em" font-size="70" x="15">🌱</text></svg>';
+    var iconUrl = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    document.getElementById('appIcon').href = iconUrl;
+    document.getElementById('appleIcon').href = iconUrl;
+  })();
+</script>
 
 <style>
   :root {
@@ -646,6 +654,18 @@
     </div>
   </div>
 
+  <!-- Модальное окно: Подтверждение удаления -->
+  <div class="modal-overlay" id="deleteConfirmModal">
+    <div class="modal-sheet">
+      <div class="modal-title">Удалить карточку?</div>
+      <p class="legal-text" id="deleteConfirmText">Все записи о поливах и обработках для этой карточки будут удалены.</p>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeModal('deleteConfirmModal')">Отмена</button>
+        <button class="btn btn-save" style="background-color: #d9534f;" id="confirmDeleteBtn">Удалить</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Модальное окно: Авторские права -->
   <div class="modal-overlay" id="copyrightModal">
     <div class="modal-sheet">
@@ -683,6 +703,7 @@
   let selectedMonth = new Date().getMonth();
   let selectedCardType = 'Растение';
   let activeEdit = null;
+  let cardToDeleteId = null;
 
   // Отправка событий в Google Analytics
   function trackEvent(eventName, params = {}) {
@@ -941,12 +962,23 @@
   }
 
   function deleteCard(id) {
-    if (confirm('Удалить эту карточку?')) {
-      cards = cards.filter(c => c.id !== id);
+    const card = cards.find(c => c.id === id);
+    if (!card) return;
+    cardToDeleteId = id;
+    document.getElementById('deleteConfirmText').textContent = 
+      `Удалить карточку «${card.name}»? Все её записи о поливах и обработках исчезнут.`;
+    openModal('deleteConfirmModal');
+  }
+
+  document.getElementById('confirmDeleteBtn').onclick = () => {
+    if (cardToDeleteId !== null) {
+      cards = cards.filter(c => c.id !== cardToDeleteId);
       saveData();
       renderCards();
+      cardToDeleteId = null;
     }
-  }
+    closeModal('deleteConfirmModal');
+  };
 
   function openModal(id) {
     document.getElementById(id).classList.add('open');
