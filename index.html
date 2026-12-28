@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<!--
+  FloraRhythm — Plant & Garden Care Calendar Application
+  Copyright (c) 2026 Natallia Stryhun. All rights reserved.
+  
+  PROPRIETARY AND CONFIDENTIAL.
+  Unauthorized copying, modification, distribution, reverse engineering,
+  or commercial use of this software, its source code, UI/UX design,
+  or calculation algorithms, via any medium, is strictly prohibited
+  without the express written permission of Natallia Stryhun.
+-->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FloraRhythm — Календарь поливов</title>
+<meta name="author" content="Natallia Stryhun">
+<meta name="copyright" content="Copyright (c) 2026 Natallia Stryhun. All rights reserved.">
+
+<!-- Google Analytics 4 (Замените G-XXXXXXXXXX на ваш реальный ID потока данных) -->
+<script async src="https://googletagmanager.com"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXXXXX');
+</script>
+
+<!-- Настройки для установки на телефон (PWA) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FloraRhythm">
+<meta name="theme-color" content="#eef2e6">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%236b8e4e%22/><text y=%22.9em%22 font-size=%2270%22 x=%2215%22>🌱</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%236b8e4e%22/><text y=%22.9em%22 font-size=%2270%22 x=%2215%22>🌱</text></svg>">
+
+<style>
+  :root {
+    --bg-olive: #eef2e6;
+    --card-bg: #ffffff;
+    --accent: #6b8e4e;
+    --accent-light: #dce5d0;
+    --text-main: #2d3624;
+    --text-muted: #727d67;
+    --border-color: #d5dec8;
+    --water-color: #4aa3df;
+    --feed-color: #e69d45;
+    --treat-color: #9b6bcc;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg-olive);
+    color: var(--text-main);
+    padding-bottom: 100px;
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+
+  /* Вкладки месяцев сверху */
+  .months-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: var(--bg-olive);
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-color);
+    scrollbar-width: none;
+  }
+  .months-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .month-tab {
+    padding: 8px 16px;
+    border-radius: 20px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .month-tab.active {
+    background-color: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(107, 142, 78, 0.25);
+  }
+
+  /* Контейнер карточек */
+  .cards-container {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    margin-top: 60px;
+    padding: 0 20px;
+    line-height: 1.5;
+  }
+
+  /* Карточка растения/зоны */
+  .card {
+    background-color: var(--card-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 22px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 14px rgba(45, 54, 36, 0.04);
+    transition: padding 0.2s;
+  }
+
+  .card.collapsed {
+    padding: 12px 16px;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card:not(.collapsed) .card-header {
+    margin-bottom: 14px;
+  }
+
+  .card-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .badge {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background-color: var(--accent-light);
+    color: var(--text-main);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    font-size: 17px;
+    font-weight: 700;
+    word-break: break-word;
+  }
+
+  .collapsed-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    width: 100%;
+    margin-top: -2px;
+  }
+
+  /* Кнопки управления карточкой */
+  .card-controls {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    background: none;
+    border: none;
+    color: #8c9682;
+    font-size: 16px;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .icon-btn:active {
+    background-color: var(--accent-light);
+    color: var(--text-main);
+  }
+
+  .icon-btn:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+
+  .icon-btn.delete-btn:hover {
+    color: #d9534f;
+    background-color: #fdf2f2;
+  }
+
+  /* Тело карточки */
+  .card-body {
+    display: block;
+  }
+  .card.collapsed .card-body {
+    display: none;
+  }
+
+  /* Табличка календаря */
+  .calendar-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 4px;
+    table-layout: fixed;
+  }
+
+  .calendar-table th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding-bottom: 6px;
+    text-align: center;
+  }
+
+  .calendar-table td {
+    height: 44px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    text-align: center;
+    vertical-align: top;
+    padding-top: 5px;
+    cursor: pointer;
+    background-color: #fafcf8;
+    transition: background-color 0.15s, transform 0.1s;
+    position: relative;
+  }
+
+  .calendar-table td:active:not(.empty-day) {
+    transform: scale(0.94);
+    background-color: var(--accent-light);
+  }
+
+  .calendar-table td.empty-day {
+    border: none;
+    background: transparent;
+    cursor: default;
+  }
+
+  .day-num {
+    font-size: 13px;
+    font-weight: 600;
+    display: block;
+  }
+
+  /* Индикаторы событий внутри ячейки */
+  .dots {
+    display: flex;
+    justify-content: center;
+    gap: 3px;
+    margin-top: 4px;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+  .dot.water { background-color: var(--water-color); }
+  .dot.feed { background-color: var(--feed-color); }
+  .dot.treat { background-color: var(--treat-color); }
+
+  /* Блок статистики поливов */
+  .stats-box {
+    margin-top: 12px;
+    padding: 9px 12px;
+    background-color: #f4f8f0;
+    border-radius: 12px;
+    font-size: 12.5px;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1.35;
+  }
+  .stats-box.muted {
+    color: var(--text-muted);
+    background-color: #f8faf6;
+  }
+
+  /* Блок списка обработок и препаратов */
+  .treatments-box {
+    margin-top: 8px;
+    padding: 9px 12px;
+    background-color: #f7f3fc;
+    border: 1px solid #eadff7;
+    border-radius: 12px;
+    font-size: 12.5px;
+    color: var(--text-main);
+    line-height: 1.4;
+  }
+  .treatments-title {
+    font-weight: 700;
+    color: #6c4696;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .treatments-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .treatment-chip {
+    background-color: #ffffff;
+    border: 1px solid #e2d4f3;
+    padding: 3px 8px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  /* Легенда под календарем */
+  .legend {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-color);
+    font-size: 11px;
+    color: var(--text-muted);
+    justify-content: center;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Кнопки резервного копирования внизу */
+  .backup-bar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px 16px 12px;
+  }
+  .backup-btn {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  .backup-btn:active {
+    background-color: var(--accent-light);
+  }
+
+  /* Копирайт внизу страницы */
+  .app-footer {
+    text-align: center;
+    padding: 10px 16px 20px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .copyright-link {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
+  }
+
+  /* Кнопка плюсика */
+  .fab-add {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    color: #ffffff;
+    border: none;
+    font-size: 32px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(107, 142, 78, 0.4);
+    cursor: pointer;
+    z-index: 20;
+    transition: transform 0.2s;
+  }
+  .fab-add:active {
+    transform: scale(0.92);
+  }
+
+  /* Модальные окна */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(45, 54, 36, 0.45);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+  }
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal-sheet {
+    background-color: var(--card-bg);
+    width: 100%;
+    max-width: 480px;
+    border-radius: 26px 26px 0 0;
+    padding: 24px 20px 32px;
+    box-shadow: 0 -4px 24px rgba(0,0,0,0.12);
+    animation: slideUp 0.25s ease-out;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-title {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .legal-text {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-main);
+    margin-bottom: 12px;
+  }
+  .legal-sub {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--text-muted);
+    background-color: var(--bg-olive);
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  /* Переключатель Растение / Зона */
+  .type-selector {
+    display: flex;
+    background-color: var(--bg-olive);
+    padding: 4px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+  .type-option {
+    flex: 1;
+    text-align: center;
+    padding: 8px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-muted);
+  }
+  .type-option.active {
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 14px;
+    font-size: 15px;
+    outline: none;
+    margin-bottom: 16px;
+    color: var(--text-main);
+  }
+  .text-input:focus {
+    border-color: var(--accent);
+  }
+
+  /* Чекбоксы ухода за растением */
+  .care-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+  .care-option.checked {
+    border-color: var(--accent);
+    background-color: #f6f9f2;
+  }
+  .care-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .care-checkbox {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
+  }
+
+  .drug-input-wrap {
+    margin-top: 8px;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .drug-input-wrap.visible {
+    display: block;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .btn {
+    flex: 1;
+    padding: 13px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-cancel {
+    background-color: var(--bg-olive);
+    color: var(--text-muted);
+  }
+  .btn-save {
+    background-color: var(--accent);
+    color: #ffffff;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Вкладки месяцев -->
+  <div class="months-bar" id="monthsBar"></div>
+
+  <!-- Список карточек -->
+  <div class="cards-container" id="cardsContainer"></div>
+
+  <!-- Резервное копирование -->
+  <div class="backup-bar">
+    <button class="backup-btn" onclick="exportBackup()">💾 Сохранить копию</button>
+    <button class="backup-btn" onclick="document.getElementById('importFile').click()">📂 Загрузить копию</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+  </div>
+
+  <!-- Копирайт -->
+  <footer class="app-footer">
+    <button class="copyright-link" onclick="openCopyrightModal()">
+      © 2026 FloraRhythm by Natallia Stryhun. All rights reserved.
+    </button>
+  </footer>
+
+  <!-- Кнопка добавления -->
+  <button class="fab-add" id="openAddModalBtn" title="Добавить карточку">+</button>
+
+  <!-- Модальное окно: Добавление карточки -->
+  <div class="modal-overlay" id="addCardModal">
+    <div class="modal-sheet">
+      <div class="modal-title">Новая карточка</div>
+      <div class="type-selector" id="typeSelector">
+        <div class="type-option active" data-type="Растение">🌱 Растение</div>
+        <div class="type-option" data-type="Зона">🏡 Зона</div>
+      </div>
+      <input type="text" class="text-input" id="cardNameInput" placeholder="Например: Монстера или Теплица №1">
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeModal('addCardModal')">Отмена</button>
+        <button class="btn btn-save" id="saveCardBtn">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Выбор действий на день -->
+  <div class="modal-overlay" id="dayModal">
+    <div class="modal-sheet">
+      <div class="modal-title" id="dayModalTitle">15 мая</div>
+      
+      <label class="care-option" id="optWater">
+        <span class="care-label"><span class="dot water" style="width:10px;height:10px;"></span> Полив</span>
+        <input type="checkbox" class="care-checkbox" id="chkWater">
+      </label>
+
+      <label class="care-option" id="optFeed">
+        <span class="care-label"><span class="dot feed" style="width:10px;height:10px;"></span> Подкормка</span>
+        <input type="checkbox" class="care-checkbox" id="chkFeed">
+      </label>
+
+      <label class="care-option" id="optTreat">
+        <span class="care-label"><span class="dot treat" style="width:10px;height:10px;"></span> Обработка</span>
+        <input type="checkbox" class="care-checkbox" id="chkTreat">
+      </label>
+
+      <div class="drug-input-wrap" id="drugInputWrap">
+        <input type="text" class="text-input" id="drugNameInput" placeholder="Название препарата (напр. Фитоверм)">
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeModal('dayModal')">Закрыть</button>
+        <button class="btn btn-save" id="saveDayBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Авторские права -->
+  <div class="modal-overlay" id="copyrightModal">
+    <div class="modal-sheet">
+      <div class="modal-title">🌱 FloraRhythm</div>
+      <p class="legal-text">
+        <b>© 2026 Natallia Stryhun. All rights reserved.</b><br>
+        Все права защищены.
+      </p>
+      <p class="legal-sub">
+        Данное веб-приложение, включая его исходный код, дизайн интерфейса, структуру базы данных и алгоритмы расчета ритма ухода за растениями, является объектом интеллектуальной собственности <b>Natallia Stryhun</b>.<br><br>
+        Копирование, модификация, распространение или коммерческое использование без письменного разрешения правообладателя запрещены.
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-save" onclick="closeModal('copyrightModal')">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const MONTHS = [
+    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+  ];
+  const MONTHS_GENITIVE = [
+    'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+  ];
+  const MONTHS_SHORT = [
+    'янв', 'фев', 'мар', 'апр', 'мая', 'июн',
+    'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
+  ];
+  const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+  const currentYear = new Date().getFullYear();
+  let selectedMonth = new Date().getMonth();
+  let selectedCardType = 'Растение';
+  let activeEdit = null;
+
+  // Отправка событий в Google Analytics
+  function trackEvent(eventName, params = {}) {
+    if (typeof gtag === 'function') {
+      gtag('event', eventName, params);
+    }
+  }
+
+  let cards = JSON.parse(localStorage.getItem('florarhythm_cards')) ||
+              JSON.parse(localStorage.getItem('olive_garden_cards')) || [
+    {
+      id: Date.now(),
+      type: 'Растение',
+      name: 'Фикус Бенджамина',
+      collapsed: false,
+      events: {}
+    }
+  ];
+
+  function saveData() {
+    localStorage.setItem('florarhythm_cards', JSON.stringify(cards));
+  }
+
+  function pluralDays(n) {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${n} день`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${n} дня`;
+    return `${n} дней`;
+  }
+
+  function analyzeWatering(card) {
+    const waterDates = [];
+    for (const [key, ev] of Object.entries(card.events)) {
+      if (ev && ev.water) {
+        const [y, m, d] = key.split('-').map(Number);
+        waterDates.push(new Date(y, m, d));
+      }
+    }
+
+    if (waterDates.length === 0) return { count: 0 };
+
+    waterDates.sort((a, b) => a - b);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const lastDate = waterDates[waterDates.length - 1];
+    const daysSinceLast = Math.round((today - lastDate) / (1000 * 60 * 60 * 24));
+
+    let lastText = '';
+    if (daysSinceLast === 0) lastText = 'сегодня';
+    else if (daysSinceLast === 1) lastText = 'вчера';
+    else if (daysSinceLast > 1) lastText = `${pluralDays(daysSinceLast)} назад`;
+
+    if (waterDates.length === 1) {
+      return { count: 1, lastText };
+    }
+
+    let totalDiffDays = 0;
+    for (let i = 1; i < waterDates.length; i++) {
+      const diff = (waterDates[i] - waterDates[i - 1]) / (1000 * 60 * 60 * 24);
+      totalDiffDays += diff;
+    }
+
+    const avgDays = Math.max(1, Math.round(totalDiffDays / (waterDates.length - 1)));
+    const freqText = avgDays === 1 ? 'каждый день' : `раз в ${pluralDays(avgDays)}`;
+
+    return { count: waterDates.length, lastText, freqText };
+  }
+
+  function getWateringStatsHTML(stats) {
+    if (stats.count === 0) {
+      return `<div class="stats-box muted">💧 Отметьте поливы, чтобы увидеть статистику частоты</div>`;
+    }
+    if (stats.count === 1) {
+      const info = stats.lastText ? ` (последний: ${stats.lastText})` : '';
+      return `<div class="stats-box">💧 Пока отмечен 1 полив${info}</div>`;
+    }
+    const lastPart = stats.lastText ? ` · последний: ${stats.lastText}` : '';
+    return `<div class="stats-box">💧 Полив в среднем <b>${stats.freqText}</b>${lastPart}</div>`;
+  }
+
+  function getTreatmentsListHTML(card) {
+    const treatments = [];
+    const prefix = `${currentYear}-${selectedMonth}-`;
+
+    for (const [key, ev] of Object.entries(card.events)) {
+      if (key.startsWith(prefix) && ev && ev.treat) {
+        const day = Number(key.split('-')[2]);
+        treatments.push({ day, drug: ev.drug });
+      }
+    }
+
+    if (treatments.length === 0) return '';
+
+    treatments.sort((a, b) => a.day - b.day);
+
+    const chips = treatments.map(t => {
+      const drugLabel = t.drug ? `<b>${escapeHtml(t.drug)}</b>` : '<span style="color:var(--text-muted)">без названия</span>';
+      return `<span class="treatment-chip">${t.day} ${MONTHS_SHORT[selectedMonth]} — ${drugLabel}</span>`;
+    }).join('');
+
+    return `
+      <div class="treatments-box">
+        <div class="treatments-title">🧪 Обработки в этом месяце:</div>
+        <div class="treatments-list">${chips}</div>
+      </div>
+    `;
+  }
+
+  function renderMonths() {
+    const bar = document.getElementById('monthsBar');
+    bar.innerHTML = '';
+    MONTHS.forEach((name, idx) => {
+      const tab = document.createElement('button');
+      tab.className = 'month-tab' + (idx === selectedMonth ? ' active' : '');
+      tab.textContent = name;
+      tab.onclick = () => {
+        selectedMonth = idx;
+        renderMonths();
+        renderCards();
+      };
+      bar.appendChild(tab);
+    });
+
+    setTimeout(() => {
+      const activeTab = bar.querySelector('.active');
+      if (activeTab) {
+        activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }, 50);
+  }
+
+  function buildCalendarHTML(card) {
+    const firstDay = new Date(currentYear, selectedMonth, 1).getDay();
+    const startOffset = (firstDay === 0 ? 6 : firstDay - 1);
+    const daysInMonth = new Date(currentYear, selectedMonth + 1, 0).getDate();
+
+    let html = `<table class="calendar-table"><thead><tr>`;
+    WEEKDAYS.forEach(w => html += `<th>${w}</th>`);
+    html += `</tr></thead><tbody><tr>`;
+
+    for (let i = 0; i < startOffset; i++) {
+      html += `<td class="empty-day"></td>`;
+    }
+
+    let cellCount = startOffset;
+    for (let day = 1; day <= daysInMonth; day++) {
+      if (cellCount > 0 && cellCount % 7 === 0) {
+        html += `</tr><tr>`;
+      }
+      const key = `${currentYear}-${selectedMonth}-${day}`;
+      const ev = card.events[key] || {};
+      
+      let dots = '';
+      if (ev.water) dots += `<span class="dot water"></span>`;
+      if (ev.feed) dots += `<span class="dot feed"></span>`;
+      if (ev.treat) dots += `<span class="dot treat"></span>`;
+
+      const titleHint = ev.drug ? ` title="Препарат: ${ev.drug}"` : '';
+
+      html += `
+        <td onclick="openDayModal(${card.id}, ${day})"${titleHint}>
+          <span class="day-num">${day}</span>
+          <div class="dots">${dots}</div>
+        </td>
+      `;
+      cellCount++;
+    }
+
+    while (cellCount % 7 !== 0) {
+      html += `<td class="empty-day"></td>`;
+      cellCount++;
+    }
+
+    html += `</tr></tbody></table>`;
+    return html;
+  }
+
+  function renderCards() {
+    const container = document.getElementById('cardsContainer');
+    container.innerHTML = '';
+
+    if (cards.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          Пока нет ни одной карточки.<br>Нажмите <b>+</b> в правом нижнем углу, чтобы добавить растение или зону.
+        </div>
+      `;
+      return;
+    }
+
+    cards.forEach((card, index) => {
+      const stats = analyzeWatering(card);
+      const isCollapsed = !!card.collapsed;
+
+      let collapsedHintHTML = '';
+      if (isCollapsed && stats.lastText) {
+        collapsedHintHTML = `<div class="collapsed-hint">💧 последний полив: ${stats.lastText}</div>`;
+      }
+
+      const cardEl = document.createElement('div');
+      cardEl.className = 'card' + (isCollapsed ? ' collapsed' : '');
+      cardEl.innerHTML = `
+        <div class="card-header">
+          <div class="card-title-group" onclick="toggleCollapse(${card.id})">
+            <span class="badge">${card.type}</span>
+            <span class="card-title">${escapeHtml(card.name)}</span>
+            ${collapsedHintHTML}
+          </div>
+          <div class="card-controls">
+            <button class="icon-btn" onclick="moveCard(${index}, -1)" ${index === 0 ? 'disabled' : ''} title="Переместить выше">↑</button>
+            <button class="icon-btn" onclick="moveCard(${index}, 1)" ${index === cards.length - 1 ? 'disabled' : ''} title="Переместить ниже">↓</button>
+            <button class="icon-btn" onclick="toggleCollapse(${card.id})" title="${isCollapsed ? 'Развернуть' : 'Свернуть'}">${isCollapsed ? '▸' : '▾'}</button>
+            <button class="icon-btn delete-btn" onclick="deleteCard(${card.id})" title="Удалить карточку">✕</button>
+          </div>
+        </div>
+        <div class="card-body">
+          ${buildCalendarHTML(card)}
+          ${getWateringStatsHTML(stats)}
+          ${getTreatmentsListHTML(card)}
+          <div class="legend">
+            <span class="legend-item"><span class="dot water"></span> Полив</span>
+            <span class="legend-item"><span class="dot feed"></span> Подкормка</span>
+            <span class="legend-item"><span class="dot treat"></span> Обработка</span>
+          </div>
+        </div>
+      `;
+      container.appendChild(cardEl);
+    });
+  }
+
+  function toggleCollapse(id) {
+    const card = cards.find(c => c.id === id);
+    if (card) {
+      card.collapsed = !card.collapsed;
+      saveData();
+      renderCards();
+    }
+  }
+
+  function moveCard(index, direction) {
+    const newIndex = index + direction;
+    if (newIndex < 0 || newIndex >= cards.length) return;
+    const temp = cards[index];
+    cards[index] = cards[newIndex];
+    cards[newIndex] = temp;
+    saveData();
+    renderCards();
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function deleteCard(id) {
+    if (confirm('Удалить эту карточку?')) {
+      cards = cards.filter(c => c.id !== id);
+      saveData();
+      renderCards();
+    }
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function openCopyrightModal() {
+    trackEvent('open_copyright');
+    openModal('copyrightModal');
+  }
+
+  document.getElementById('openAddModalBtn').onclick = () => {
+    document.getElementById('cardNameInput').value = '';
+    openModal('addCardModal');
+    setTimeout(() => document.getElementById('cardNameInput').focus(), 100);
+  };
+
+  document.querySelectorAll('.type-option').forEach(opt => {
+    opt.onclick = () => {
+      document.querySelectorAll('.type-option').forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+      selectedCardType = opt.dataset.type;
+    };
+  });
+
+  document.getElementById('saveCardBtn').onclick = () => {
+    const name = document.getElementById('cardNameInput').value.trim();
+    if (!name) {
+      alert('Введите название растения или зоны');
+      return;
+    }
+    cards.push({
+      id: Date.now(),
+      type: selectedCardType,
+      name: name,
+      collapsed: false,
+      events: {}
+    });
+    trackEvent('add_card', { card_type: selectedCardType });
+    saveData();
+    renderCards();
+    closeModal('addCardModal');
+  };
+
+  function openDayModal(cardId, day) {
+    activeEdit = { cardId, day };
+    const card = cards.find(c => c.id === cardId);
+    const key = `${currentYear}-${selectedMonth}-${day}`;
+    const ev = card.events[key] || {};
+
+    document.getElementById('dayModalTitle').textContent = `${day} ${MONTHS_GENITIVE[selectedMonth]} — ${card.name}`;
+    
+    const chkWater = document.getElementById('chkWater');
+    const chkFeed = document.getElementById('chkFeed');
+    const chkTreat = document.getElementById('chkTreat');
+    const drugInput = document.getElementById('drugNameInput');
+
+    chkWater.checked = !!ev.water;
+    chkFeed.checked = !!ev.feed;
+    chkTreat.checked = !!ev.treat;
+    drugInput.value = ev.drug || '';
+
+    updateCareUI();
+    openModal('dayModal');
+  }
+
+  function updateCareUI() {
+    ['Water', 'Feed', 'Treat'].forEach(type => {
+      const chk = document.getElementById('chk' + type);
+      const opt = document.getElementById('opt' + type);
+      opt.classList.toggle('checked', chk.checked);
+    });
+    const treatChecked = document.getElementById('chkTreat').checked;
+    document.getElementById('drugInputWrap').classList.toggle('visible', treatChecked);
+  }
+
+  ['chkWater', 'chkFeed', 'chkTreat'].forEach(id => {
+    document.getElementById(id).addEventListener('change', updateCareUI);
+  });
+
+  document.getElementById('saveDayBtn').onclick = () => {
+    if (!activeEdit) return;
+    const card = cards.find(c => c.id === activeEdit.cardId);
+    const key = `${currentYear}-${selectedMonth}-${activeEdit.day}`;
+
+    const water = document.getElementById('chkWater').checked;
+    const feed = document.getElementById('chkFeed').checked;
+    const treat = document.getElementById('chkTreat').checked;
+    const drug = treat ? document.getElementById('drugNameInput').value.trim() : '';
+
+    if (!water && !feed && !treat) {
+      delete card.events[key];
+    } else {
+      card.events[key] = { water, feed, treat, drug };
+      trackEvent('log_care', { water, feed, treat });
+    }
+
+    saveData();
+    renderCards();
+    closeModal('dayModal');
+  };
+
+  function exportBackup() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(cards, null, 2));
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute("href", dataStr);
+    downloadAnchor.setAttribute("download", `FloraRhythm_backup_${new Date().toISOString().slice(0,10)}.json`);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+    trackEvent('export_backup');
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (Array.isArray(imported)) {
+          cards = imported;
+          saveData();
+          renderCards();
+          alert('Записи успешно восстановлены!');
+        } else {
+          alert('Неверный формат файла');
+        }
+      } catch (err) {
+        alert('Ошибка при чтении файла');
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
+  });
+
+  renderMonths();
+  renderCards();
+</script>
+</body>
+</html>
