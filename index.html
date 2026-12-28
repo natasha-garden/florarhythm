@@ -46,6 +46,7 @@
     --bg-olive: #eef2e6;
     --card-bg: #ffffff;
     --accent: #6b8e4e;
+    --accent-dark: #4f6d37;
     --accent-light: #dce5d0;
     --text-main: #2d3624;
     --text-muted: #727d67;
@@ -161,7 +162,7 @@
     padding: 14px 16px 16px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
   }
 
   .empty-state {
@@ -172,28 +173,114 @@
     line-height: 1.5;
   }
 
+  .zone-section {
+    background-color: #e3ead8;
+    border: 1.5px solid #c7d4b6;
+    border-radius: 26px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .zone-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 4px;
+  }
+
+  .zone-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .zone-icon {
+    font-size: 18px;
+  }
+
+  .zone-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-main);
+    word-break: break-word;
+  }
+
+  .zone-count-pill {
+    font-size: 11px;
+    font-weight: 700;
+    background-color: var(--accent);
+    color: #ffffff;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .zone-due-pill {
+    font-size: 11px;
+    font-weight: 700;
+    background-color: #e6f3fb;
+    color: #1f4e6d;
+    border: 1px solid #b5d9f0;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .zone-cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .zone-section.collapsed .zone-cards-list {
+    display: none;
+  }
+
+  .zone-empty-hint {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    padding: 10px;
+    border: 1px dashed #b9c8a6;
+    border-radius: 16px;
+    background-color: rgba(255,255,255,0.45);
+  }
+
+  .unassigned-header {
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    padding: 4px 6px 0;
+  }
   .card {
     background-color: var(--card-bg);
     border: 1.5px solid var(--border-color);
-    border-radius: 22px;
-    padding: 14px 16px;
-    box-shadow: 0 4px 14px rgba(45, 54, 36, 0.04);
+    border-radius: 20px;
+    padding: 14px 15px;
+    box-shadow: 0 3px 10px rgba(45, 54, 36, 0.04);
     transition: padding 0.2s;
   }
 
   .card.collapsed {
-    padding: 12px 16px;
+    padding: 11px 15px;
   }
 
   .card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
 
   .card:not(.collapsed) .card-header {
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
   .card-title-group {
@@ -219,7 +306,7 @@
   }
 
   .card-title {
-    font-size: 17px;
+    font-size: 16.5px;
     font-weight: 700;
     word-break: break-word;
   }
@@ -234,22 +321,22 @@
   .card-controls {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 1px;
     flex-shrink: 0;
   }
 
   .icon-btn {
     background: none;
     border: none;
-    color: #8c9682;
-    font-size: 16px;
-    width: 30px;
-    height: 30px;
+    color: #7c8772;
+    font-size: 15px;
+    width: 28px;
+    height: 28px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    border-radius: 10px;
+    border-radius: 9px;
     transition: background-color 0.15s, color 0.15s;
   }
 
@@ -291,7 +378,7 @@
   }
 
   .calendar-table td {
-    height: 44px;
+    height: 43px;
     border: 1px solid var(--border-color);
     border-radius: 12px;
     text-align: center;
@@ -578,6 +665,14 @@
     margin-bottom: 16px;
   }
 
+  .field-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: block;
+  }
+
   .legal-text {
     font-size: 13.5px;
     line-height: 1.5;
@@ -616,18 +711,40 @@
     box-shadow: 0 2px 6px rgba(0,0,0,0.06);
   }
 
-  .text-input {
+  .text-input, .select-input {
     width: 100%;
     padding: 12px 14px;
     border: 1.5px solid var(--border-color);
     border-radius: 14px;
     font-size: 15px;
     outline: none;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     color: var(--text-main);
+    background-color: #ffffff;
   }
-  .text-input:focus {
+  .text-input:focus, .select-input:focus {
     border-color: var(--accent);
+  }
+
+  .zone-choice-btn {
+    width: 100%;
+    text-align: left;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border-color);
+    background-color: #fafcf8;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 8px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .zone-choice-btn.current {
+    border-color: var(--accent);
+    background-color: #f3f7ed;
   }
 
   .care-option {
@@ -709,19 +826,33 @@
     </button>
   </footer>
 
-  <button class="fab-add" id="openAddModalBtn" title="Добавить карточку">+</button>
+  <button class="fab-add" id="openAddModalBtn" title="Добавить растение или зону">+</button>
 
   <div class="modal-overlay" id="addCardModal">
     <div class="modal-sheet">
-      <div class="modal-title">Новая карточка</div>
+      <div class="modal-title">Добавить в календарь</div>
       <div class="type-selector" id="typeSelector">
         <div class="type-option active" data-type="Растение">🌱 Растение</div>
-        <div class="type-option" data-type="Зона">🏡 Зона</div>
+        <div class="type-option" data-type="Зона">🏡 Зона (группа)</div>
       </div>
-      <input type="text" class="text-input" id="cardNameInput" placeholder="Например: Монстера или Теплица №1">
+      <input type="text" class="text-input" id="cardNameInput" placeholder="Например: Монстера или Подоконник">
+      <div id="zoneSelectWrap">
+        <label class="field-label">В какую зону поместить растение?</label>
+        <select class="select-input" id="newCardZoneSelect"></select>
+      </div>
       <div class="modal-actions">
         <button class="btn btn-cancel" onclick="closeModal('addCardModal')">Отмена</button>
         <button class="btn btn-save" id="saveCardBtn">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="moveZoneModal">
+    <div class="modal-sheet">
+      <div class="modal-title" id="moveZoneTitle">Переместить в зону</div>
+      <div id="moveZoneOptions"></div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeModal('moveZoneModal')">Отмена</button>
       </div>
     </div>
   </div>
@@ -778,8 +909,8 @@
 
   <div class="modal-overlay" id="deleteConfirmModal">
     <div class="modal-sheet">
-      <div class="modal-title">Удалить карточку?</div>
-      <p class="legal-text" id="deleteConfirmText">Все записи о поливах и обработках для этой карточки будут удалены.</p>
+      <div class="modal-title" id="deleteConfirmTitle">Удалить?</div>
+      <p class="legal-text" id="deleteConfirmText">Все записи будут удалены.</p>
       <div class="modal-actions">
         <button class="btn btn-cancel" onclick="closeModal('deleteConfirmModal')">Отмена</button>
         <button class="btn btn-save" style="background-color: #d9534f;" id="confirmDeleteBtn">Удалить</button>
@@ -803,8 +934,7 @@
       </div>
     </div>
   </div>
-
-  <script>
+<script>
   const MONTHS = [
     'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
     'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
@@ -823,7 +953,8 @@
   let selectedMonth = new Date().getMonth();
   let selectedCardType = 'Растение';
   let activeEdit = null;
-  let cardToDeleteId = null;
+  let deleteTarget = null;
+  let cardToMoveZoneId = null;
 
   function trackEvent(eventName, params = {}) {
     if (typeof gtag === 'function') {
@@ -837,20 +968,46 @@
       id: Date.now(),
       type: 'Растение',
       name: 'Фикус Бенджамина',
+      zoneId: null,
       collapsed: false,
       events: {}
     }
   ];
 
+  let zones = JSON.parse(localStorage.getItem('florarhythm_zones')) || [];
   let snapshots = JSON.parse(localStorage.getItem('florarhythm_snapshots')) || [];
+
+  function migrateLegacyZones() {
+    let changed = false;
+    const legacyZones = cards.filter(c => c.type === 'Зона');
+    if (legacyZones.length > 0) {
+      legacyZones.forEach(lz => {
+        if (!zones.some(z => z.id === lz.id)) {
+          zones.push({ id: lz.id, name: lz.name, collapsed: !!lz.collapsed });
+        }
+        if (lz.events && Object.keys(lz.events).length > 0) {
+          lz.type = 'Растение';
+          lz.zoneId = lz.id;
+          lz.id = lz.id + 1;
+        } else {
+          cards = cards.filter(c => c.id !== lz.id);
+        }
+      });
+      changed = true;
+    }
+    if (changed) saveData();
+  }
 
   function saveData() {
     localStorage.setItem('florarhythm_cards', JSON.stringify(cards));
+    localStorage.setItem('florarhythm_zones', JSON.stringify(zones));
   }
 
   function saveSnapshots() {
     localStorage.setItem('florarhythm_snapshots', JSON.stringify(snapshots));
   }
+
+  migrateLegacyZones();
 
   function pluralDays(n) {
     const mod10 = n % 10;
@@ -865,6 +1022,14 @@
     const mod100 = n % 100;
     if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${n} раза`;
     return `${n} раз`;
+  }
+
+  function pluralPlants(n) {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${n} растение`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${n} растения`;
+    return `${n} растений`;
   }
 
   function analyzeWatering(card) {
@@ -1100,60 +1265,141 @@
     html += `</tr></tbody></table>`;
     return html;
   }
+  function createCardElement(card, groupIndex, groupLength) {
+    const stats = analyzeWatering(card);
+    const isCollapsed = !!card.collapsed;
+
+    let collapsedHintHTML = '';
+    if (isCollapsed && stats.lastText) {
+      const dueNote = stats.isDue ? ' · <b>пора полить!</b>' : '';
+      collapsedHintHTML = `<div class="collapsed-hint">💧 последний полив: ${stats.lastText}${dueNote}</div>`;
+    }
+
+    const moveZoneBtn = zones.length > 0
+      ? `<button class="icon-btn" onclick="openMoveZoneModal(${card.id})" title="Переместить в другую зону">⇄</button>`
+      : '';
+
+    const cardEl = document.createElement('div');
+    cardEl.className = 'card' + (isCollapsed ? ' collapsed' : '');
+    cardEl.innerHTML = `
+      <div class="card-header">
+        <div class="card-title-group" onclick="toggleCollapse(${card.id})">
+          <span class="badge">🌱</span>
+          <span class="card-title">${escapeHtml(card.name)}</span>
+          ${collapsedHintHTML}
+        </div>
+        <div class="card-controls">
+          ${moveZoneBtn}
+          <button class="icon-btn" onclick="moveCardInGroup(${card.id}, -1)" ${groupIndex === 0 ? 'disabled' : ''} title="Переместить выше">↑</button>
+          <button class="icon-btn" onclick="moveCardInGroup(${card.id}, 1)" ${groupIndex === groupLength - 1 ? 'disabled' : ''} title="Переместить ниже">↓</button>
+          <button class="icon-btn" onclick="toggleCollapse(${card.id})" title="${isCollapsed ? 'Развернуть' : 'Свернуть'}">${isCollapsed ? '▸' : '▾'}</button>
+          <button class="icon-btn delete-btn" onclick="askDeleteCard(${card.id})" title="Удалить растение">✕</button>
+        </div>
+      </div>
+      <div class="card-body">
+        ${buildCalendarHTML(card)}
+        ${getWateringStatsHTML(stats)}
+        ${getTreatmentsListHTML(card)}
+        <div class="legend">
+          <span class="legend-item"><span class="dot water"></span> Полив</span>
+          <span class="legend-item"><span class="dot feed"></span> Подкормка</span>
+          <span class="legend-item"><span class="dot treat"></span> Обработка</span>
+        </div>
+      </div>
+    `;
+    return cardEl;
+  }
 
   function renderCards() {
     renderTopBanners();
     const container = document.getElementById('cardsContainer');
     container.innerHTML = '';
 
-    if (cards.length === 0) {
+    if (zones.length === 0 && cards.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
-          Пока нет ни одной карточки.<br>Нажмите <b>+</b> в правом нижнем углу, чтобы добавить растение или зону.
+          Пока нет ни одной карточки.<br>Нажмите <b>+</b> в правом нижнем углу, чтобы добавить зону или растение.
         </div>
       `;
       return;
     }
 
-    cards.forEach((card, index) => {
-      const stats = analyzeWatering(card);
-      const isCollapsed = !!card.collapsed;
+    zones.forEach((zone, zIndex) => {
+      const zoneCards = cards.filter(c => c.zoneId === zone.id);
+      const dueInZone = zoneCards.filter(c => analyzeWatering(c).isDue).length;
+      const isZoneCollapsed = !!zone.collapsed;
 
-      let collapsedHintHTML = '';
-      if (isCollapsed && stats.lastText) {
-        const dueNote = stats.isDue ? ' · <b>пора полить!</b>' : '';
-        collapsedHintHTML = `<div class="collapsed-hint">💧 последний полив: ${stats.lastText}${dueNote}</div>`;
-      }
+      const zoneSec = document.createElement('div');
+      zoneSec.className = 'zone-section' + (isZoneCollapsed ? ' collapsed' : '');
 
-      const cardEl = document.createElement('div');
-      cardEl.className = 'card' + (isCollapsed ? ' collapsed' : '');
-      cardEl.innerHTML = `
-        <div class="card-header">
-          <div class="card-title-group" onclick="toggleCollapse(${card.id})">
-            <span class="badge">${card.type}</span>
-            <span class="card-title">${escapeHtml(card.name)}</span>
-            ${collapsedHintHTML}
+      const dueBadgeHTML = dueInZone > 0
+        ? `<span class="zone-due-pill">💧 полить: ${dueInZone}</span>`
+        : '';
+
+      zoneSec.innerHTML = `
+        <div class="zone-header">
+          <div class="zone-title-group" onclick="toggleZoneCollapse(${zone.id})">
+            <span class="zone-icon">🏡</span>
+            <span class="zone-title">${escapeHtml(zone.name)}</span>
+            <span class="zone-count-pill">${pluralPlants(zoneCards.length)}</span>
+            ${dueBadgeHTML}
           </div>
           <div class="card-controls">
-            <button class="icon-btn" onclick="moveCard(${index}, -1)" ${index === 0 ? 'disabled' : ''} title="Переместить выше">↑</button>
-            <button class="icon-btn" onclick="moveCard(${index}, 1)" ${index === cards.length - 1 ? 'disabled' : ''} title="Переместить ниже">↓</button>
-            <button class="icon-btn" onclick="toggleCollapse(${card.id})" title="${isCollapsed ? 'Развернуть' : 'Свернуть'}">${isCollapsed ? '▸' : '▾'}</button>
-            <button class="icon-btn delete-btn" onclick="deleteCard(${card.id})" title="Удалить карточку">✕</button>
-          </div>
-        </div>
-        <div class="card-body">
-          ${buildCalendarHTML(card)}
-          ${getWateringStatsHTML(stats)}
-          ${getTreatmentsListHTML(card)}
-          <div class="legend">
-            <span class="legend-item"><span class="dot water"></span> Полив</span>
-            <span class="legend-item"><span class="dot feed"></span> Подкормка</span>
-            <span class="legend-item"><span class="dot treat"></span> Обработка</span>
+            <button class="icon-btn" onclick="moveZone(${zIndex}, -1)" ${zIndex === 0 ? 'disabled' : ''} title="Поднять зону выше">↑</button>
+            <button class="icon-btn" onclick="moveZone(${zIndex}, 1)" ${zIndex === zones.length - 1 ? 'disabled' : ''} title="Опустить зону ниже">↓</button>
+            <button class="icon-btn" onclick="toggleZoneCollapse(${zone.id})" title="${isZoneCollapsed ? 'Развернуть зону' : 'Свернуть зону'}">${isZoneCollapsed ? '▸' : '▾'}</button>
+            <button class="icon-btn delete-btn" onclick="askDeleteZone(${zone.id})" title="Удалить зону">✕</button>
           </div>
         </div>
       `;
-      container.appendChild(cardEl);
+
+      const listEl = document.createElement('div');
+      listEl.className = 'zone-cards-list';
+
+      if (zoneCards.length === 0) {
+        listEl.innerHTML = `<div class="zone-empty-hint">В этой зоне пока пусто. Нажмите <b>+</b> или <b>⇄</b> на карточке, чтобы добавить сюда растение.</div>`;
+      } else {
+        zoneCards.forEach((c, idx) => {
+          listEl.appendChild(createCardElement(c, idx, zoneCards.length));
+        });
+      }
+
+      zoneSec.appendChild(listEl);
+      container.appendChild(zoneSec);
     });
+
+    const validZoneIds = new Set(zones.map(z => z.id));
+    const unassignedCards = cards.filter(c => !c.zoneId || !validZoneIds.has(c.zoneId));
+
+    if (unassignedCards.length > 0) {
+      if (zones.length > 0) {
+        const header = document.createElement('div');
+        header.className = 'unassigned-header';
+        header.textContent = 'Без зоны';
+        container.appendChild(header);
+      }
+      unassignedCards.forEach((c, idx) => {
+        container.appendChild(createCardElement(c, idx, unassignedCards.length));
+      });
+    }
+  }
+  function toggleZoneCollapse(zoneId) {
+    const z = zones.find(item => item.id === zoneId);
+    if (z) {
+      z.collapsed = !z.collapsed;
+      saveData();
+      renderCards();
+    }
+  }
+
+  function moveZone(index, direction) {
+    const newIndex = index + direction;
+    if (newIndex < 0 || newIndex >= zones.length) return;
+    const temp = zones[index];
+    zones[index] = zones[newIndex];
+    zones[newIndex] = temp;
+    saveData();
+    renderCards();
   }
 
   function toggleCollapse(id) {
@@ -1165,14 +1411,75 @@
     }
   }
 
-  function moveCard(index, direction) {
-    const newIndex = index + direction;
-    if (newIndex < 0 || newIndex >= cards.length) return;
-    const temp = cards[index];
-    cards[index] = cards[newIndex];
-    cards[newIndex] = temp;
+  function moveCardInGroup(cardId, direction) {
+    const card = cards.find(c => c.id === cardId);
+    if (!card) return;
+
+    const validZoneIds = new Set(zones.map(z => z.id));
+    const isUnassigned = !card.zoneId || !validZoneIds.has(card.zoneId);
+
+    const groupIndices = [];
+    cards.forEach((c, idx) => {
+      const cUnassigned = !c.zoneId || !validZoneIds.has(c.zoneId);
+      if ((isUnassigned && cUnassigned) || (!isUnassigned && c.zoneId === card.zoneId)) {
+        groupIndices.push(idx);
+      }
+    });
+
+    const posInGroup = groupIndices.indexOf(cards.indexOf(card));
+    const targetPos = posInGroup + direction;
+    if (targetPos < 0 || targetPos >= groupIndices.length) return;
+
+    const idxA = groupIndices[posInGroup];
+    const idxB = groupIndices[targetPos];
+    const temp = cards[idxA];
+    cards[idxA] = cards[idxB];
+    cards[idxB] = temp;
+
     saveData();
     renderCards();
+  }
+
+  function openMoveZoneModal(cardId) {
+    const card = cards.find(c => c.id === cardId);
+    if (!card) return;
+    cardToMoveZoneId = cardId;
+    document.getElementById('moveZoneTitle').textContent = `Куда перенести «${card.name}»?`;
+
+    const optionsBox = document.getElementById('moveZoneOptions');
+    optionsBox.innerHTML = '';
+
+    zones.forEach(z => {
+      const isCurrent = card.zoneId === z.id;
+      const btn = document.createElement('button');
+      btn.className = 'zone-choice-btn' + (isCurrent ? ' current' : '');
+      btn.innerHTML = `<span>🏡 ${escapeHtml(z.name)}</span><span>${isCurrent ? '✓' : ''}</span>`;
+      btn.onclick = () => assignCardToZone(cardId, z.id);
+      optionsBox.appendChild(btn);
+    });
+
+    const isUnassigned = !card.zoneId;
+    const noneBtn = document.createElement('button');
+    noneBtn.className = 'zone-choice-btn' + (isUnassigned ? ' current' : '');
+    noneBtn.innerHTML = `<span>🌱 Без зоны</span><span>${isUnassigned ? '✓' : ''}</span>`;
+    noneBtn.onclick = () => assignCardToZone(cardId, null);
+    optionsBox.appendChild(noneBtn);
+
+    openModal('moveZoneModal');
+  }
+
+  function assignCardToZone(cardId, targetZoneId) {
+    const card = cards.find(c => c.id === cardId);
+    if (card) {
+      card.zoneId = targetZoneId;
+      if (targetZoneId) {
+        const z = zones.find(item => item.id === targetZoneId);
+        if (z) z.collapsed = false;
+      }
+      saveData();
+      renderCards();
+    }
+    closeModal('moveZoneModal');
   }
 
   function escapeHtml(text) {
@@ -1181,21 +1488,39 @@
     return div.innerHTML;
   }
 
-  function deleteCard(id) {
+  function askDeleteCard(id) {
     const card = cards.find(c => c.id === id);
     if (!card) return;
-    cardToDeleteId = id;
+    deleteTarget = { kind: 'card', id };
+    document.getElementById('deleteConfirmTitle').textContent = 'Удалить растение?';
     document.getElementById('deleteConfirmText').textContent = 
       `Удалить карточку «${card.name}»? Все её записи о поливах и обработках исчезнут.`;
     openModal('deleteConfirmModal');
   }
 
+  function askDeleteZone(zoneId) {
+    const z = zones.find(item => item.id === zoneId);
+    if (!z) return;
+    deleteTarget = { kind: 'zone', id: zoneId };
+    document.getElementById('deleteConfirmTitle').textContent = 'Удалить зону?';
+    document.getElementById('deleteConfirmText').textContent = 
+      `Удалить зону «${z.name}»? Растения внутри неё не пропадут — они просто перейдут в раздел «Без зоны».`;
+    openModal('deleteConfirmModal');
+  }
+
   document.getElementById('confirmDeleteBtn').onclick = () => {
-    if (cardToDeleteId !== null) {
-      cards = cards.filter(c => c.id !== cardToDeleteId);
+    if (deleteTarget) {
+      if (deleteTarget.kind === 'card') {
+        cards = cards.filter(c => c.id !== deleteTarget.id);
+      } else if (deleteTarget.kind === 'zone') {
+        zones = zones.filter(z => z.id !== deleteTarget.id);
+        cards.forEach(c => {
+          if (c.zoneId === deleteTarget.id) c.zoneId = null;
+        });
+      }
       saveData();
       renderCards();
-      cardToDeleteId = null;
+      deleteTarget = null;
     }
     closeModal('deleteConfirmModal');
   };
@@ -1224,7 +1549,8 @@
       id: Date.now(),
       label: dateLabel,
       count: cards.length,
-      data: JSON.stringify(cards)
+      zonesCount: zones.length,
+      data: JSON.stringify({ cards, zones })
     });
     if (snapshots.length > 5) snapshots.pop();
     saveSnapshots();
@@ -1235,7 +1561,13 @@
   function restoreSnapshot(id) {
     const snap = snapshots.find(s => s.id === id);
     if (!snap) return;
-    cards = JSON.parse(snap.data);
+    const parsed = JSON.parse(snap.data);
+    if (Array.isArray(parsed)) {
+      cards = parsed;
+    } else {
+      cards = parsed.cards || [];
+      zones = parsed.zones || [];
+    }
     saveData();
     renderCards();
     closeModal('snapshotsModal');
@@ -1257,7 +1589,7 @@
       <div class="snapshot-item">
         <div class="snapshot-info">
           <b>${s.label}</b><br>
-          <span style="color:var(--text-muted)">Карточек: ${s.count}</span>
+          <span style="color:var(--text-muted)">Растений: ${s.count}${s.zonesCount ? ' · Зон: ' + s.zonesCount : ''}</span>
         </div>
         <div class="snapshot-actions">
           <button class="btn-small" style="background:var(--accent); color:#fff;" onclick="restoreSnapshot(${s.id})">Восстановить</button>
@@ -1266,7 +1598,6 @@
       </div>
     `).join('');
   }
-
   let currentWrappedStats = null;
 
   function calculateYearlyStats(year) {
@@ -1418,32 +1749,79 @@
 
   document.getElementById('openAddModalBtn').onclick = () => {
     document.getElementById('cardNameInput').value = '';
+    updateAddModalTypeUI();
+    populateZoneSelect();
     openModal('addCardModal');
     setTimeout(() => document.getElementById('cardNameInput').focus(), 100);
   };
+
+  function populateZoneSelect() {
+    const select = document.getElementById('newCardZoneSelect');
+    select.innerHTML = `<option value="">🌱 Без зоны</option>`;
+    zones.forEach(z => {
+      const opt = document.createElement('option');
+      opt.value = z.id;
+      opt.textContent = `🏡 ${z.name}`;
+      select.appendChild(opt);
+    });
+    const openZone = zones.find(z => !z.collapsed) || zones[0];
+    if (openZone) select.value = openZone.id;
+  }
+
+  function updateAddModalTypeUI() {
+    const isPlant = (selectedCardType === 'Растение');
+    const zoneWrap = document.getElementById('zoneSelectWrap');
+    const input = document.getElementById('cardNameInput');
+    if (isPlant) {
+      zoneWrap.style.display = zones.length > 0 ? 'block' : 'none';
+      input.placeholder = 'Название растения (напр. Монстера)';
+    } else {
+      zoneWrap.style.display = 'none';
+      input.placeholder = 'Название зоны (напр. Балкон или Спальня)';
+    }
+  }
 
   document.querySelectorAll('.type-option').forEach(opt => {
     opt.onclick = () => {
       document.querySelectorAll('.type-option').forEach(o => o.classList.remove('active'));
       opt.classList.add('active');
       selectedCardType = opt.dataset.type;
+      updateAddModalTypeUI();
     };
   });
 
   document.getElementById('saveCardBtn').onclick = () => {
     const name = document.getElementById('cardNameInput').value.trim();
     if (!name) {
-      alert('Введите название растения или зоны');
+      alert(selectedCardType === 'Растение' ? 'Введите название растения' : 'Введите название зоны');
       return;
     }
-    cards.push({
-      id: Date.now(),
-      type: selectedCardType,
-      name: name,
-      collapsed: false,
-      events: {}
-    });
-    trackEvent('add_card', { card_type: selectedCardType });
+
+    if (selectedCardType === 'Зона') {
+      zones.push({
+        id: Date.now(),
+        name: name,
+        collapsed: false
+      });
+      trackEvent('add_zone');
+    } else {
+      const rawZoneVal = document.getElementById('newCardZoneSelect').value;
+      const zoneId = rawZoneVal ? Number(rawZoneVal) : null;
+      cards.push({
+        id: Date.now(),
+        type: 'Растение',
+        name: name,
+        zoneId: zoneId,
+        collapsed: false,
+        events: {}
+      });
+      if (zoneId) {
+        const z = zones.find(item => item.id === zoneId);
+        if (z) z.collapsed = false;
+      }
+      trackEvent('add_card', { has_zone: !!zoneId });
+    }
+
     saveData();
     renderCards();
     closeModal('addCardModal');
@@ -1508,7 +1886,8 @@
   };
 
   function exportBackup() {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(cards, null, 2));
+    const payload = { cards, zones };
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute("href", dataStr);
     downloadAnchor.setAttribute("download", `FloraRhythm_backup_${new Date().toISOString().slice(0,10)}.json`);
@@ -1527,12 +1906,17 @@
         const imported = JSON.parse(e.target.result);
         if (Array.isArray(imported)) {
           cards = imported;
-          saveData();
-          renderCards();
-          alert('Записи успешно восстановлены!');
+        } else if (imported && Array.isArray(imported.cards)) {
+          cards = imported.cards;
+          zones = imported.zones || [];
         } else {
           alert('Неверный формат файла');
+          return;
         }
+        migrateLegacyZones();
+        saveData();
+        renderCards();
+        alert('Записи успешно восстановлены!');
       } catch (err) {
         alert('Ошибка при чтении файла');
       }
