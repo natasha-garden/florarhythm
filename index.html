@@ -1394,7 +1394,7 @@
       banner.className = 'reminder-banner';
       banner.innerHTML = `
         <span>${t('banner_due')} ${names}</span>
-        ${notifSupported && !notifGranted ? `<button class="notify-toggle-btn" onclick="enableBrowserNotifications()">${t('banner_remind_btn')}</button>` : ''}
+        ${notifSupported && !notifGranted ? `<button class="notify-toggle-btn" onclick="rNotifications()">${t('banner_remind_btn')}</button>` : ''}
       `;
       box.appendChild(banner);
     } else if (notifSupported && Notification.permission === 'default' && cards.length > 0) {
@@ -1402,20 +1402,47 @@
       banner.className = 'reminder-banner';
       banner.innerHTML = `
         <span>${t('banner_ask_notif')}</span>
-        <button class="notify-toggle-btn" onclick="enableBrowserNotifications()">${t('banner_enable_btn')}</button>
+        <button class="notify-toggle-btn" onclick="rNotifications()">${t('banner_enable_btn')}</button>
       `;
       box.appendChild(banner);
     }
   }
-    function enableBrowserNotifications() {
-    
-    if (!('Notification' in window)) return;
+  function enableBrowserNotifications() {
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    if (!('Notification' in window)) {
+      alert(isIOS && !isStandalone ? t('notif_ios_hint') : t('notif_denied_hint'));
+      return;
+    }
+
+    if (Notification.permission === 'denied') {
+      alert(t('notif_denied_hint'));
+      return;
+    }
+
+    if (Notification.permission === 'granted') {
+      syncPushSchedule();
+      checkAndFireNotification(true);
+      renderTopBanners();
+      alert(t('notif_enabled'));
+      return;
+    }
+
     Notification.requestPermission().then(perm => {
       renderTopBanners();
-      if (perm === 'granted') checkAndFireNotification(true);
-      syncPushSchedule();
+      if (perm === 'granted') {
+        syncPushSchedule();
+        checkAndFireNotification(true);
+        alert(t('notif_enabled'));
+      } else {
+        alert(t('notif_denied_hint'));
+      }
+    }).catch(() => {
+      alert(t('notif_denied_hint'));
     });
   }
+
 
   function checkAndFireNotification(force = false) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
