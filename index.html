@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<!--
+  FloraRhythm — Plant & Garden Care Calendar Application
+  Copyright (c) 2026 Natallia Stryhun. All rights reserved.
+  
+  PROPRIETARY AND CONFIDENTIAL.
+  Unauthorized copying, modification, distribution, reverse engineering,
+  or commercial use of this software, its source code, UI/UX design,
+  or calculation algorithms, via any medium, is strictly prohibited
+  without the express written permission of Natallia Stryhun.
+-->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FloraRhythm — Plant Care Calendar</title>
+<meta name="author" content="Natallia Stryhun">
+<meta name="copyright" content="Copyright (c) 2026 Natallia Stryhun. All rights reserved.">
+
+<!-- Google Analytics 4 -->
+<script>
+  (function() {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://googletagmanager.com' + '/gtag/js?id=G-4HSWKC99DK';
+    document.head.appendChild(s);
+  })();
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4HSWKC99DK');
+</script>
+
+<!-- Настройки для установки на телефон (PWA) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FloraRhythm">
+<meta name="theme-color" content="#eef2e6">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+
+<style>
+  :root {
+    --bg-olive: #eef2e6;
+    --card-bg: #ffffff;
+    --accent: #6b8e4e;
+    --accent-dark: #4f6d37;
+    --accent-light: #dce5d0;
+    --text-main: #2d3624;
+    --text-muted: #727d67;
+    --border-color: #d5dec8;
+
+    /* Природная палитра ячеек календаря */
+    --water-bg: #cbe0dc;
+    --water-text: #1f423c;
+    --water-pred-bg: #e3f1f5;
+    --water-pred-border: #9ec5cf;
+    --water-pred-text: #2f5b66;
+    --feed-bg: #ebd9b4;
+    --feed-text: #4d3914;
+    --treat-bg: #edd0c7;
+    --treat-text: #542519;
+
+    /* Маркеры в модальном окне */
+    --water-color: #5ea396;
+    --feed-color: #d4a656;
+    --treat-color: #c97b63;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg-olive);
+    color: var(--text-main);
+    padding-bottom: 100px;
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+
+  .app-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px 6px;
+    background-color: var(--bg-olive);
+  }
+
+  .brand-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: -0.3px;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .pill-btn:active {
+    transform: scale(0.95);
+    background: var(--accent-light);
+  }
+
+  .boosty-link {
+    background: #f15f2c;
+    border-color: #f15f2c;
+    color: #ffffff;
+  }
+
+  .boosty-link:active {
+    background: #d94e1f;
+  }
+
+  .months-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: var(--bg-olive);
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    padding: 10px 16px 14px;
+    border-bottom: 1px solid var(--border-color);
+    scrollbar-width: none;
+  }
+  .months-bar::-webkit-scrollbar { display: none; }
+
+  .month-tab {
+    padding: 8px 16px;
+    border-radius: 20px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .month-tab.active {
+    background-color: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(107, 142, 78, 0.25);
+  }
+
+  .top-banners {
+    padding: 12px 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .reminder-banner {
+    background-color: #e3f1f5;
+    border: 1.5px solid #b5d6e0;
+    border-radius: 18px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #1f423c;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.4;
+  }
+
+  .notify-toggle-btn {
+    background-color: #ffffff;
+    border: 1px solid #9ec5cf;
+    color: #1f423c;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .wrapped-banner {
+    background: linear-gradient(135deg, #6b8e4e 0%, #4e6e36 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 18px;
+    padding: 13px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(107, 142, 78, 0.3);
+  }
+
+  .cards-container {
+    padding: 14px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    margin-top: 50px;
+    padding: 0 20px;
+    line-height: 1.5;
+  }
+
+  .zone-section {
+    background-color: #e3ead8;
+    border: 1.5px solid #c7d4b6;
+    border-radius: 26px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .zone-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 4px;
+  }
+
+  .zone-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .zone-icon { font-size: 18px; }
+  .zone-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-main);
+    word-break: break-word;
+  }
+
+  .zone-count-pill {
+    font-size: 11px;
+    font-weight: 700;
+    background-color: var(--accent);
+    color: #ffffff;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .zone-due-pill {
+    font-size: 11px;
+    font-weight: 700;
+    background-color: #e3f1f5;
+    color: #1f423c;
+    border: 1px solid #9ec5cf;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .zone-cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .zone-section.collapsed .zone-cards-list { display: none; }
+
+  .zone-empty-hint {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    padding: 10px;
+    border: 1px dashed #b9c8a6;
+    border-radius: 16px;
+    background-color: rgba(255,255,255,0.45);
+  }
+
+  .unassigned-header {
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    padding: 4px 6px 0;
+  }
+
+  .card {
+    background-color: var(--card-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 20px;
+    padding: 14px 15px;
+    box-shadow: 0 3px 10px rgba(45, 54, 36, 0.04);
+    transition: padding 0.2s;
+  }
+  .card.collapsed { padding: 11px 15px; }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .card:not(.collapsed) .card-header { margin-bottom: 12px; }
+
+  .card-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .badge {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background-color: var(--accent-light);
+    color: var(--text-main);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    word-break: break-word;
+  }
+
+  .collapsed-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    width: 100%;
+    margin-top: -2px;
+  }
+
+  .card-controls {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    background: none;
+    border: none;
+    color: #7c8772;
+    font-size: 15px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 9px;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .icon-btn:active { background-color: var(--accent-light); color: var(--text-main); }
+  .icon-btn:disabled { opacity: 0.25; cursor: default; }
+  .icon-btn.delete-btn:hover { color: #d9534f; background-color: #fdf2f2; }
+
+  .card-body { display: block; }
+  .card.collapsed .card-body { display: none; }
+
+  .calendar-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 4px;
+    table-layout: fixed;
+  }
+
+  .calendar-table th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding-bottom: 6px;
+    text-align: center;
+  }
+
+  .calendar-table td {
+    height: 40px;
+    border: 1px solid var(--border-color);
+    border-radius: 11px;
+    text-align: center;
+    vertical-align: middle;
+    cursor: pointer;
+    background-color: #fafcf8;
+    color: var(--text-main);
+    transition: background-color 0.15s, transform 0.1s;
+    position: relative;
+  }
+  .calendar-table td:active:not(.empty-day) { transform: scale(0.93); }
+  .calendar-table td.empty-day { border: none; background: transparent; cursor: default; }
+
+  .day-num {
+    font-size: 13.5px;
+    font-weight: 600;
+    display: block;
+  }
+
+  .calendar-table td.day-predicted {
+    background-color: var(--water-pred-bg);
+    border: 1.5px dashed var(--water-pred-border);
+    color: var(--water-pred-text);
+  }
+
+  .calendar-table td.day-water {
+    background-color: var(--water-bg);
+    border-color: #9ec4bd;
+    color: var(--water-text);
+  }
+  .calendar-table td.day-water .day-num { font-weight: 800; }
+
+  .calendar-table td.day-feed {
+    background-color: var(--feed-bg);
+    border-color: #d4bc8c;
+    color: var(--feed-text);
+  }
+  .calendar-table td.day-feed .day-num { font-weight: 800; }
+
+  .calendar-table td.day-treat {
+    background-color: var(--treat-bg);
+    border-color: #d6ada1;
+    color: var(--treat-text);
+  }
+  .calendar-table td.day-treat .day-num { font-weight: 800; }
+
+  .calendar-table td.day-water.day-feed {
+    background: linear-gradient(135deg, var(--water-bg) 50%, var(--feed-bg) 50%);
+    border-color: #b5c0a3;
+    color: var(--text-main);
+  }
+  .calendar-table td.day-water.day-treat {
+    background: linear-gradient(135deg, var(--water-bg) 50%, var(--treat-bg) 50%);
+    border-color: #b7b8af;
+    color: var(--text-main);
+  }
+  .calendar-table td.day-feed.day-treat {
+    background: linear-gradient(135deg, var(--feed-bg) 50%, var(--treat-bg) 50%);
+    border-color: #d5b496;
+    color: var(--text-main);
+  }
+  .calendar-table td.day-water.day-feed.day-treat {
+    background: linear-gradient(135deg, var(--water-bg) 33%, var(--feed-bg) 33% 66%, var(--treat-bg) 66%);
+    border-color: #b5c0a3;
+    color: var(--text-main);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--border-color);
+    font-size: 11px;
+    color: var(--text-muted);
+    justify-content: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+  .legend-swatch.water { background-color: var(--water-bg); border: 1px solid #9ec4bd; }
+  .legend-swatch.pred { background-color: var(--water-pred-bg); border: 1px dashed var(--water-pred-border); }
+  .legend-swatch.feed { background-color: var(--feed-bg); border: 1px solid #d4bc8c; }
+  .legend-swatch.treat { background-color: var(--treat-bg); border: 1px solid #d6ada1; }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .dot.water { background-color: var(--water-color); }
+  .dot.feed { background-color: var(--feed-color); }
+  .dot.treat { background-color: var(--treat-color); }
+
+  .stats-box {
+    margin-top: 12px;
+    padding: 9px 12px;
+    background-color: #f4f8f0;
+    border-radius: 12px;
+    font-size: 12.5px;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1.35;
+  }
+  .stats-box.muted { color: var(--text-muted); background-color: #f8faf6; }
+  .stats-box.due { background-color: #e3f1f5; border: 1px solid #b5d6e0; color: #1f423c; }
+
+  .treatments-box {
+    margin-top: 8px;
+    padding: 9px 12px;
+    background-color: #faf3f1;
+    border: 1px solid #edd0c7;
+    border-radius: 12px;
+    font-size: 12.5px;
+    color: var(--text-main);
+    line-height: 1.4;
+  }
+  .treatments-title { font-weight: 700; color: #7a3b29; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .treatments-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .treatment-chip { background-color: #ffffff; border: 1px solid #e6c3b8; padding: 3px 8px; border-radius: 8px; font-size: 12px; }
+
+  .backup-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 8px 16px 12px; }
+  .backup-btn {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  .backup-btn:active { background-color: var(--accent-light); }
+
+  .snapshot-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    background-color: #fafcf8;
+  }
+  .snapshot-info { font-size: 13px; }
+  .snapshot-actions { display: flex; gap: 6px; }
+  .btn-small { padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; border: none; cursor: pointer; }
+
+  .wrapped-card {
+    background: linear-gradient(145deg, #f3f7ed 0%, #dce6cf 100%);
+    border: 2px solid #b8c9a3;
+    border-radius: 22px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .wrapped-year-badge { display: inline-block; background-color: var(--accent); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 12px; margin-bottom: 10px; }
+  .wrapped-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+  .wrapped-stat { background: #ffffff; border-radius: 14px; padding: 10px 6px; border: 1px solid var(--border-color); }
+  .wrapped-num { font-size: 20px; font-weight: 800; color: var(--accent); }
+  .wrapped-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .wrapped-fav { background: #ffffff; border-radius: 14px; padding: 10px 12px; font-size: 13px; border: 1px solid var(--border-color); }
+
+  .app-footer { text-align: center; padding: 10px 16px 20px; font-size: 11.5px; color: var(--text-muted); }
+  .copyright-link { background: none; border: none; color: var(--text-muted); font-size: 11.5px; cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+
+  .fab-add {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    color: #ffffff;
+    border: none;
+    font-size: 32px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(107, 142, 78, 0.4);
+    cursor: pointer;
+    z-index: 20;
+    transition: transform 0.2s;
+  }
+  .fab-add:active { transform: scale(0.92); }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(45, 54, 36, 0.45);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal-sheet {
+    background-color: var(--card-bg);
+    width: 100%;
+    max-width: 480px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 26px 26px 0 0;
+    padding: 24px 20px 32px;
+    box-shadow: 0 -4px 24px rgba(0,0,0,0.12);
+    animation: slideUp 0.25s ease-out;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  .modal-title { font-size: 19px; font-weight: 700; margin-bottom: 16px; }
+  .field-label { font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; display: block; }
+  .legal-text { font-size: 13.5px; line-height: 1.5; color: var(--text-main); margin-bottom: 12px; }
+  .legal-sub { font-size: 12px; line-height: 1.45; color: var(--text-muted); background-color: var(--bg-olive); padding: 12px; border-radius: 14px; }
+
+  .type-selector { display: flex; background-color: var(--bg-olive); padding: 4px; border-radius: 14px; margin-bottom: 14px; }
+  .type-option { flex: 1; text-align: center; padding: 8px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--text-muted); }
+  .type-option.active { background-color: var(--card-bg); color: var(--text-main); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+  .text-input, .select-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 14px;
+    font-size: 15px;
+    outline: none;
+    margin-bottom: 14px;
+    color: var(--text-main);
+    background-color: #ffffff;
+  }
+  .text-input:focus, .select-input:focus { border-color: var(--accent); }
+
+  .zone-choice-btn {
+    width: 100%;
+    text-align: left;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border-color);
+    background-color: #fafcf8;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 8px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .zone-choice-btn.current { border-color: var(--accent); background-color: #f3f7ed; }
+
+  .care-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+  .care-option.checked { border-color: var(--accent); background-color: #f6f9f2; }
+  .care-label { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+  .care-checkbox { width: 20px; height: 20px; accent-color: var(--accent); }
+
+  .drug-input-wrap { margin-top: 8px; margin-bottom: 14px; display: none; }
+  .drug-input-wrap.visible { display: block; }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+  .btn { flex: 1; padding: 13px; border-radius: 14px; font-size: 15px; font-weight: 600; border: none; cursor: pointer; }
+  .btn-cancel { background-color: var(--bg-olive); color: var(--text-muted); }
+  .btn-save { background-color: var(--accent); color: #ffffff; }
+</style>
+</head>
+<body>
+
+  <header class="app-topbar">
+    <div class="brand-title">🌱 FloraRhythm</div>
+    <div class="header-actions">
+      <button class="pill-btn" id="langToggleBtn" onclick="toggleLanguage()">🌐 EN</button>
+      <a href="https://boosty.to" target="_blank" rel="noopener" class="pill-btn boosty-link" onclick="trackEvent('click_boosty')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M13.5 2L5 14h6.5l-1 8L19 10h-6.5l1-8z"/>
+        </svg>
+        <span>Boosty</span>
+      </a>
+      <a href="mailto:natasha.gd.93@gmail.com" class="pill-btn" onclick="trackEvent('click_feedback')">
+        ✉️ <span data-i18n="feedback">Отзыв</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="months-bar" id="monthsBar"></div>
+  <div class="top-banners" id="topBanners"></div>
+  <div class="cards-container" id="cardsContainer"></div>
+
+  <div class="backup-bar">
+    <button class="backup-btn" onclick="openSnapshotsModal()" data-i18n="btn_snapshots">📸 Снимки</button>
+    <button class="backup-btn" onclick="exportBackup()" data-i18n="btn_export">💾 В файл</button>
+    <button class="backup-btn" onclick="document.getElementById('importFile').click()" data-i18n="btn_import">📂 Из файла</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+  </div>
+
+  <footer class="app-footer">
+    <button class="copyright-link" onclick="openCopyrightModal()">
+      © 2026 FloraRhythm by Natallia Stryhun. All rights reserved.
+    </button>
+  </footer>
+
+  <button class="fab-add" id="openAddModalBtn" title="Add plant or zone">+</button>
+
+  <div class="modal-overlay" id="addCardModal">
+    <div class="modal-sheet">
+      <div class="modal-title" data-i18n="add_modal_title">Добавить в календарь</div>
+      <div class="type-selector" id="typeSelector">
+        <div class="type-option active" data-type="Растение" data-i18n="type_plant">🌱 Растение</div>
+        <div class="type-option" data-type="Зона" data-i18n="type_zone">🏡 Зона (группа)</div>
+      </div>
+      <input type="text" class="text-input" id="cardNameInput" placeholder="Например: Монстера или Подоконник">
+      <div id="zoneSelectWrap">
+        <label class="field-label" data-i18n="zone_select_label">В какую зону поместить растение?</label>
+        <select class="select-input" id="newCardZoneSelect"></select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeModal('addCardModal')" data-i18n="cancel">Отмена</button>
+        <button class="btn btn-save" id="saveCardBtn" data-i18n="add_btn">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="moveZoneModal">
+    <div class="modal-sheet">
+      <div class="modal-title" id="moveZoneTitle">Переместить в зону</div>
+      <div id="moveZoneOptions"></div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeModal('moveZoneModal')" data-i18n="cancel">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="dayModal">
+    <div class="modal-sheet">
+      <div class="modal-title" id="dayModalTitle">15 мая</div>
+      <label class="care-option" id="optWater">
+        <span class="care-label"><span class="dot water" style="width:10px;height:10px;"></span> <span data-i18n="care_water">Полив</span></span>
+        <input type="checkbox" class="care-checkbox" id="chkWater">
+      </label>
+      <label class="care-option" id="optFeed">
+        <span class="care-label"><span class="dot feed" style="width:10px;height:10px;"></span> <span data-i18n="care_feed">Подкормка</span></span>
+        <input type="checkbox" class="care-checkbox" id="chkFeed">
+      </label>
+      <label class="care-option" id="optTreat">
+        <span class="care-label"><span class="dot treat" style="width:10px;height:10px;"></span> <span data-i18n="care_treat">Обработка</span></span>
+        <input type="checkbox" class="care-checkbox" id="chkTreat">
+      </label>
+      <div class="drug-input-wrap" id="drugInputWrap">
+        <input type="text" class="text-input" id="drugNameInput" placeholder="Название препарата (напр. Фитоверм)">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeModal('dayModal')" data-i18n="close">Закрыть</button>
+        <button class="btn btn-save" id="saveDayBtn" data-i18n="save">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="snapshotsModal">
+    <div class="modal-sheet">
+      <div class="modal-title" data-i18n="snap_title">📸 Локальные снимки</div>
+      <p class="legal-text" style="color:var(--text-muted); font-size:13px;" data-i18n="snap_desc">
+        Сохраняйте резервные копии прямо в приложении и восстанавливайте их в одно нажатие без поиска файла.
+      </p>
+      <button class="btn btn-save" style="width:100%; margin-bottom:16px;" onclick="createSnapshot()" data-i18n="snap_create">+ Создать снимок сейчас</button>
+      <div id="snapshotsList"></div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeModal('snapshotsModal')" data-i18n="close">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="wrappedModal">
+    <div class="modal-sheet">
+      <div class="modal-title" id="wrappedModalTitle">✨ Итоги года</div>
+      <div id="wrappedPreview"></div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeModal('wrappedModal')" data-i18n="close">Закрыть</button>
+        <button class="btn btn-save" onclick="downloadWrappedImage()" data-i18n="download_img">🖼️ Скачать картинку</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="deleteConfirmModal">
+    <div class="modal-sheet">
+      <div class="modal-title" id="deleteConfirmTitle">Удалить?</div>
+      <p class="legal-text" id="deleteConfirmText">Все записи будут удалены.</p>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeModal('deleteConfirmModal')" data-i18n="cancel">Отмена</button>
+        <button class="btn btn-save" style="background-color: #d9534f;" id="confirmDeleteBtn" data-i18n="delete_btn">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="copyrightModal">
+    <div class="modal-sheet">
+      <div class="modal-title">🌱 FloraRhythm</div>
+      <p class="legal-text">
+        <b>© 2026 Natallia Stryhun. All rights reserved.</b><br>
+        <span data-i18n="legal_rights">Все права защищены.</span>
+      </p>
+      <p class="legal-sub" data-i18n="legal_body">
+        Данное веб-приложение, включая его исходный код, дизайн интерфейса, структуру базы данных и алгоритмы расчета ритма ухода за растениями, является объектом интеллектуальной собственности Natallia Stryhun. Копирование, модификация, распространение или коммерческое использование без письменного разрешения правообладателя запрещены.
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-save" onclick="closeModal('copyrightModal')" data-i18n="got_it">Понятно</button>
+      </div>
+    </div>
+  </div>
+<script>
+  const I18N = {
+    ru: {
+      page_title: "FloraRhythm — Календарь поливов",
+      months: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+      months_gen: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
+      months_short: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+      weekdays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+      feedback: "Отзыв",
+      btn_snapshots: "📸 Снимки",
+      btn_export: "💾 В файл",
+      btn_import: "📂 Из файла",
+      add_modal_title: "Добавить в календарь",
+      type_plant: "🌱 Растение",
+      type_zone: "🏡 Зона (группа)",
+      zone_select_label: "В какую зону поместить растение?",
+      placeholder_plant: "Название растения (напр. Монстера)",
+      placeholder_zone: "Название зоны (напр. Балкон или Спальня)",
+      alert_enter_plant: "Введите название растения",
+      alert_enter_zone: "Введите название зоны",
+      cancel: "Отмена",
+      add_btn: "Добавить",
+      close: "Закрыть",
+      save: "Сохранить",
+      delete_btn: "Удалить",
+      got_it: "Понятно",
+      care_water: "Полив",
+      care_pred: "План полива",
+      care_feed: "Подкормка",
+      care_treat: "Обработка",
+      drug_placeholder: "Название препарата (напр. Фитоверм)",
+      snap_title: "📸 Локальные снимки",
+      snap_desc: "Сохраняйте резервные копии прямо в приложении и восстанавливайте их в одно нажатие без поиска файла.",
+      snap_create: "+ Создать снимок сейчас",
+      snap_empty: "Пока нет сохраненных снимков.",
+      snap_plants: "Растений:",
+      snap_zones: "Зон:",
+      snap_restore: "Восстановить",
+      snap_at: " в ",
+      today: "сегодня",
+      yesterday: "вчера",
+      ago: "назад",
+      every_day: "каждый день",
+      every_n_days: "раз в",
+      stats_empty: "💧 Отметьте поливы, чтобы увидеть статистику частоты",
+      stats_one: "💧 Пока отмечен 1 полив",
+      stats_last: "последний:",
+      stats_avg: "💧 Полив в среднем",
+      stats_due: "(пора полить!)",
+      collapsed_last: "💧 последний полив:",
+      collapsed_due: "пора полить!",
+      treatments_month: "🧪 Обработки в этом месяце:",
+      no_drug_name: "без названия",
+      drug_hint: "Препарат:",
+      pred_hint: "Прогноз полива",
+      empty_cards: "Пока нет ни одной карточки.<br>Нажмите <b>+</b> в правом нижнем углу, чтобы добавить зону или растение.",
+      zone_due: "💧 полить:",
+      zone_empty: "В этой зоне пока пусто. Нажмите <b>+</b> или <b>⇄</b> на карточке, чтобы добавить сюда растение.",
+      unassigned: "Без зоны",
+      no_zone_opt: "🌱 Без зоны",
+      move_to_title: "Куда перенести «{name}»?",
+      del_plant_title: "Удалить растение?",
+      del_plant_text: "Удалить карточку «{name}»? Все её записи о поливах и обработках исчезнут.",
+      del_zone_title: "Удалить зону?",
+      del_zone_text: "Удалить зону «{name}»? Растения внутри неё не пропадут — они просто перейдут в раздел «Без зоны».",
+      banner_wrapped: "✨ Ваши растительные итоги {year} года готовы!",
+      banner_open: "Открыть →",
+      banner_due: "💧 Пора полить:",
+      banner_remind_btn: "🔔 Напоминать",
+      banner_ask_notif: "🔔 Включить напоминания, когда подойдет срок полива?",
+      banner_enable_btn: "Включить",
+      notif_title: "🌱 FloraRhythm: пора полить!",
+      notif_body: "По графику пора полить:",
+      notif_enabled: "Напоминания включены! Мы подскажем, когда подойдет срок полива.",
+      wrapped_title: "✨ Итоги {year} года",
+      wrapped_sub: "Ваш зеленый год в цифрах",
+      wrapped_w: "💧 Поливов",
+      wrapped_f: "🌿 Подкормок",
+      wrapped_t: "🧪 Обработок",
+      wrapped_fav: "🏆 Любимчик года:",
+      wrapped_care_times: "внимания",
+      wrapped_total: "🌱 Под присмотром карточек:",
+      download_img: "🖼️ Скачать картинку",
+      canvas_title: "Итоги зеленого года",
+      canvas_w: "Поливов проведено",
+      canvas_f: "Подкормок сделано",
+      canvas_t: "Обработок выполнено",
+      canvas_fav: "🏆 Любимчик года:",
+      canvas_total: "🌱 Всего карточек под уходом:",
+      import_bad: "Неверный формат файла",
+      import_ok: "Записи успешно восстановлены!",
+      import_err: "Ошибка при чтении файла",
+      legal_rights: "Все права защищены.",
+      legal_body: "Данное веб-приложение, включая его исходный код, дизайн интерфейса, структуру базы данных и алгоритмы расчета ритма ухода за растениями, является объектом интеллектуальной собственности Natallia Stryhun. Копирование, модификация, распространение или коммерческое использование без письменного разрешения правообладателя запрещены."
+    },
+    en: {
+      page_title: "FloraRhythm — Plant Care Calendar",
+      months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      months_gen: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      months_short: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      feedback: "Feedback",
+      btn_snapshots: "📸 Snapshots",
+      btn_export: "💾 Export",
+      btn_import: "📂 Import",
+      add_modal_title: "Add to Calendar",
+      type_plant: "🌱 Plant",
+      type_zone: "🏡 Zone (Group)",
+      zone_select_label: "Which zone should this plant be placed in?",
+      placeholder_plant: "Plant name (e.g. Monstera)",
+      placeholder_zone: "Zone name (e.g. Balcony or Bedroom)",
+      alert_enter_plant: "Please enter a plant name",
+      alert_enter_zone: "Please enter a zone name",
+      cancel: "Cancel",
+      add_btn: "Add",
+      close: "Close",
+      save: "Save",
+      delete_btn: "Delete",
+      got_it: "Got it",
+      care_water: "Watering",
+      care_pred: "Next Watering",
+      care_feed: "Fertilizing",
+      care_treat: "Treatment",
+      drug_placeholder: "Product name (e.g. Neem Oil)",
+      snap_title: "📸 Local Snapshots",
+      snap_desc: "Save local backups inside the app and restore them in one tap without searching for files.",
+      snap_create: "+ Create Snapshot Now",
+      snap_empty: "No saved snapshots yet.",
+      snap_plants: "Plants:",
+      snap_zones: "Zones:",
+      snap_restore: "Restore",
+      snap_at: " at ",
+      today: "today",
+      yesterday: "yesterday",
+      ago: "ago",
+      every_day: "every day",
+      every_n_days: "every",
+      stats_empty: "💧 Log waterings to see your average watering rhythm",
+      stats_one: "💧 1 watering logged so far",
+      stats_last: "last:",
+      stats_avg: "💧 Watered on average",
+      stats_due: "(time to water!)",
+      collapsed_last: "💧 last watered:",
+      collapsed_due: "time to water!",
+      treatments_month: "🧪 Treatments this month:",
+      no_drug_name: "unnamed product",
+      drug_hint: "Product:",
+      pred_hint: "Predicted watering",
+      empty_cards: "No cards yet.<br>Tap <b>+</b> in the bottom right corner to add a zone or a plant.",
+      zone_due: "💧 due:",
+      zone_empty: "This zone is empty. Tap <b>+</b> or <b>⇄</b> on a plant card to move it here.",
+      unassigned: "Unassigned",
+      no_zone_opt: "🌱 No zone",
+      move_to_title: "Move “{name}” to:",
+      del_plant_title: "Delete Plant?",
+      del_plant_text: "Delete “{name}”? All watering and care logs for this plant will be removed.",
+      del_zone_title: "Delete Zone?",
+      del_zone_text: "Delete zone “{name}”? Plants inside will not be deleted — they will move to “Unassigned”.",
+      banner_wrapped: "✨ Your {year} Green Year Wrapped is ready!",
+      banner_open: "Open →",
+      banner_due: "💧 Time to water:",
+      banner_remind_btn: "🔔 Remind me",
+      banner_ask_notif: "🔔 Enable browser reminders when it's time to water?",
+      banner_enable_btn: "Enable",
+      notif_title: "🌱 FloraRhythm: Time to water!",
+      notif_body: "Scheduled for watering today:",
+      notif_enabled: "Reminders enabled! We will notify you when watering is due.",
+      wrapped_title: "✨ {year} Year in Review",
+      wrapped_sub: "Your green year in numbers",
+      wrapped_w: "💧 Waterings",
+      wrapped_f: "🌿 Feedings",
+      wrapped_t: "🧪 Treatments",
+      wrapped_fav: "🏆 Plant of the Year:",
+      wrapped_care_times: "care logs",
+      wrapped_total: "🌱 Total plants cared for:",
+      download_img: "🖼️ Download Card",
+      canvas_title: "Green Year in Review",
+      canvas_w: "Waterings completed",
+      canvas_f: "Feedings applied",
+      canvas_t: "Treatments done",
+      canvas_fav: "🏆 Plant of the Year:",
+      canvas_total: "🌱 Total plants under care:",
+      import_bad: "Invalid backup file format",
+      import_ok: "Records restored successfully!",
+      import_err: "Error reading file",
+      legal_rights: "All rights reserved.",
+      legal_body: "This web application, including its source code, UI/UX design, database structure, and plant care rhythm algorithms, is the intellectual property of Natallia Stryhun. Unauthorized copying, modification, distribution, or commercial use without written permission is strictly prohibited."
+    }
+  };
+
+  let currentLang = localStorage.getItem('florarhythm_lang') ||
+                    (navigator.language && navigator.language.startsWith('ru') ? 'ru' : 'en');
+
+  function t(key, vars = {}) {
+    let str = (I18N[currentLang] && I18N[currentLang][key] !== undefined)
+      ? I18N[currentLang][key]
+      : (I18N.ru[key] || key);
+    if (typeof str === 'string') {
+      for (const [k, v] of Object.entries(vars)) {
+        str = str.replace(`{${k}}`, v);
+      }
+    }
+    return str;
+  }
+
+  function applyStaticTranslations() {
+    document.documentElement.lang = currentLang;
+    document.title = t('page_title');
+    const langBtn = document.getElementById('langToggleBtn');
+    if (langBtn) langBtn.textContent = currentLang === 'ru' ? '🌐 EN' : '🌐 RU';
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      const val = t(key);
+      if (typeof val === 'string') el.textContent = val;
+    });
+
+    const drugInput = document.getElementById('drugNameInput');
+    if (drugInput) drugInput.placeholder = t('drug_placeholder');
+    updateAddModalTypeUI();
+  }
+
+  function toggleLanguage() {
+    currentLang = currentLang === 'ru' ? 'en' : 'ru';
+    localStorage.setItem('florarhythm_lang', currentLang);
+    trackEvent('switch_language', { lang: currentLang });
+    applyStaticTranslations();
+    renderMonths();
+    renderCards();
+  }
+
+  const currentYear = new Date().getFullYear();
+  let selectedMonth = new Date().getMonth();
+  let selectedCardType = 'Растение';
+  let activeEdit = null;
+  let deleteTarget = null;
+  let cardToMoveZoneId = null;
+
+  function trackEvent(eventName, params = {}) {
+    if (typeof gtag === 'function') {
+      gtag('event', eventName, params);
+    }
+  }
+
+  let cards = JSON.parse(localStorage.getItem('florarhythm_cards')) ||
+              JSON.parse(localStorage.getItem('olive_garden_cards')) || [
+    {
+      id: Date.now(),
+      type: 'Растение',
+      name: currentLang === 'ru' ? 'Фикус Бенджамина' : 'Ficus Benjamina',
+      zoneId: null,
+      collapsed: false,
+      events: {}
+    }
+  ];
+
+  let zones = JSON.parse(localStorage.getItem('florarhythm_zones')) || [];
+  let snapshots = JSON.parse(localStorage.getItem('florarhythm_snapshots')) || [];
+
+  function migrateLegacyZones() {
+    let changed = false;
+    const legacyZones = cards.filter(c => c.type === 'Зона');
+    if (legacyZones.length > 0) {
+      legacyZones.forEach(lz => {
+        if (!zones.some(z => z.id === lz.id)) {
+          zones.push({ id: lz.id, name: lz.name, collapsed: !!lz.collapsed });
+        }
+        if (lz.events && Object.keys(lz.events).length > 0) {
+          lz.type = 'Растение';
+          lz.zoneId = lz.id;
+          lz.id = lz.id + 1;
+        } else {
+          cards = cards.filter(c => c.id !== lz.id);
+        }
+      });
+      changed = true;
+    }
+    if (changed) saveData();
+  }
+
+  function saveData() {
+    localStorage.setItem('florarhythm_cards', JSON.stringify(cards));
+    localStorage.setItem('florarhythm_zones', JSON.stringify(zones));
+  }
+
+  function saveSnapshots() {
+    localStorage.setItem('florarhythm_snapshots', JSON.stringify(snapshots));
+  }
+
+  migrateLegacyZones();
+
+  function pluralDays(n) {
+    if (currentLang === 'en') return n === 1 ? '1 day' : `${n} days`;
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${n} день`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${n} дня`;
+    return `${n} дней`;
+  }
+
+  function pluralTimes(n) {
+    if (currentLang === 'en') return n === 1 ? '1 time' : `${n} times`;
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${n} раза`;
+    return `${n} раз`;
+  }
+
+  function pluralPlants(n) {
+    if (currentLang === 'en') return n === 1 ? '1 plant' : `${n} plants`;
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${n} растение`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${n} растения`;
+    return `${n} растений`;
+  }
+
+  function analyzeWatering(card) {
+    const waterDates = [];
+    for (const [key, ev] of Object.entries(card.events)) {
+      if (ev && ev.water) {
+        const [y, m, d] = key.split('-').map(Number);
+        waterDates.push(new Date(y, m, d));
+      }
+    }
+
+    if (waterDates.length === 0) return { count: 0, isDue: false, lastDate: null };
+
+    waterDates.sort((a, b) => a - b);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const lastDate = waterDates[waterDates.length - 1];
+    const daysSinceLast = Math.round((today - lastDate) / (1000 * 60 * 60 * 24));
+
+    let lastText = '';
+    if (daysSinceLast === 0) lastText = t('today');
+    else if (daysSinceLast === 1) lastText = t('yesterday');
+    else if (daysSinceLast > 1) lastText = `${pluralDays(daysSinceLast)} ${t('ago')}`;
+
+    if (waterDates.length === 1) {
+      return { count: 1, lastText, lastDate, daysSinceLast, isDue: false };
+    }
+
+    let totalDiffDays = 0;
+    for (let i = 1; i < waterDates.length; i++) {
+      const diff = (waterDates[i] - waterDates[i - 1]) / (1000 * 60 * 60 * 24);
+      totalDiffDays += diff;
+    }
+
+    const avgDays = Math.max(1, Math.round(totalDiffDays / (waterDates.length - 1)));
+    const freqText = avgDays === 1 ? t('every_day') : `${t('every_n_days')} ${pluralDays(avgDays)}`;
+    const isDue = daysSinceLast >= avgDays;
+
+    return { count: waterDates.length, lastText, lastDate, freqText, avgDays, daysSinceLast, isDue };
+  }
+
+  function getPredictedDaysInMonth(card, stats, year, month) {
+    const predictedDays = new Set();
+    if (!stats || !stats.avgDays || !stats.lastDate) return predictedDays;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let cursor = new Date(stats.lastDate.getTime());
+    const stepMs = stats.avgDays * 24 * 60 * 60 * 1000;
+
+    for (let i = 0; i < 6; i++) {
+      cursor = new Date(cursor.getTime() + stepMs);
+      if (cursor >= today && cursor.getFullYear() === year && cursor.getMonth() === month) {
+        const d = cursor.getDate();
+        const key = `${year}-${month}-${d}`;
+        if (!card.events[key] || !card.events[key].water) {
+          predictedDays.add(d);
+        }
+      }
+    }
+    return predictedDays;
+  }
+
+  function getWrappedTargetYear() {
+    const now = new Date();
+    const m = now.getMonth();
+    const d = now.getDate();
+    if (m === 11 && (d === 30 || d === 31)) return now.getFullYear();
+    if (m === 0 && d === 1) return now.getFullYear() - 1;
+    return null;
+  }
+
+  function renderTopBanners() {
+    const box = document.getElementById('topBanners');
+    box.innerHTML = '';
+
+    const wrappedYear = getWrappedTargetYear();
+    if (wrappedYear !== null) {
+      const btn = document.createElement('button');
+      btn.className = 'wrapped-banner';
+      btn.onclick = () => openWrappedModal(wrappedYear);
+      btn.innerHTML = `<span>${t('banner_wrapped', { year: wrappedYear })}</span><span>${t('banner_open')}</span>`;
+      box.appendChild(btn);
+    }
+
+    const dueCards = cards.filter(c => analyzeWatering(c).isDue);
+    const notifSupported = ('Notification' in window);
+    const notifGranted = notifSupported && Notification.permission === 'granted';
+
+    if (dueCards.length > 0) {
+      const names = dueCards.map(c => `<b>${escapeHtml(c.name)}</b>`).join(', ');
+      const banner = document.createElement('div');
+      banner.className = 'reminder-banner';
+      banner.innerHTML = `
+        <span>${t('banner_due')} ${names}</span>
+        ${notifSupported && !notifGranted ? `<button class="notify-toggle-btn" onclick="enableBrowserNotifications()">${t('banner_remind_btn')}</button>` : ''}
+      `;
+      box.appendChild(banner);
+    } else if (notifSupported && Notification.permission === 'default' && cards.length > 0) {
+      const banner = document.createElement('div');
+      banner.className = 'reminder-banner';
+      banner.innerHTML = `
+        <span>${t('banner_ask_notif')}</span>
+        <button class="notify-toggle-btn" onclick="enableBrowserNotifications()">${t('banner_enable_btn')}</button>
+      `;
+      box.appendChild(banner);
+    }
+  }
+    function enableBrowserNotifications() {
+    if (!('Notification' in window)) return;
+    Notification.requestPermission().then(perm => {
+      renderTopBanners();
+      if (perm === 'granted') checkAndFireNotification(true);
+    });
+  }
+
+  function checkAndFireNotification(force = false) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    if (!force && localStorage.getItem('florarhythm_last_notif') === todayStr) return;
+
+    const dueCards = cards.filter(c => analyzeWatering(c).isDue);
+    if (dueCards.length > 0) {
+      const names = dueCards.map(c => c.name).join(', ');
+      try {
+        new Notification(t('notif_title'), { body: `${t('notif_body')} ${names}`, icon: 'icon.png' });
+        localStorage.setItem('florarhythm_last_notif', todayStr);
+      } catch (e) {}
+    } else if (force) {
+      try {
+        new Notification('🌱 FloraRhythm', { body: t('notif_enabled'), icon: 'icon.png' });
+      } catch (e) {}
+    }
+  }
+
+  function getWateringStatsHTML(stats) {
+    if (stats.count === 0) return `<div class="stats-box muted">${t('stats_empty')}</div>`;
+    if (stats.count === 1) {
+      const info = stats.lastText ? ` (${t('stats_last')} ${stats.lastText})` : '';
+      return `<div class="stats-box">${t('stats_one')}${info}</div>`;
+    }
+    const lastPart = stats.lastText ? ` · ${t('stats_last')} ${stats.lastText}` : '';
+    const dueBadge = stats.isDue ? ` <b>${t('stats_due')}</b>` : '';
+    return `<div class="stats-box${stats.isDue ? ' due' : ''}">${t('stats_avg')} <b>${stats.freqText}</b>${lastPart}${dueBadge}</div>`;
+  }
+
+  function getTreatmentsListHTML(card) {
+    const treatments = [];
+    const prefix = `${currentYear}-${selectedMonth}-`;
+    const monthsShort = t('months_short');
+
+    for (const [key, ev] of Object.entries(card.events)) {
+      if (key.startsWith(prefix) && ev && ev.treat) {
+        const day = Number(key.split('-')[2]);
+        treatments.push({ day, drug: ev.drug });
+      }
+    }
+
+    if (treatments.length === 0) return '';
+    treatments.sort((a, b) => a.day - b.day);
+
+    const chips = treatments.map(tr => {
+      const drugLabel = tr.drug
+        ? `<b>${escapeHtml(tr.drug)}</b>`
+        : `<span style="color:var(--text-muted)">${t('no_drug_name')}</span>`;
+      const dateStr = currentLang === 'en'
+        ? `${monthsShort[selectedMonth]} ${tr.day}`
+        : `${tr.day} ${monthsShort[selectedMonth]}`;
+      return `<span class="treatment-chip">${dateStr} — ${drugLabel}</span>`;
+    }).join('');
+
+    return `<div class="treatments-box"><div class="treatments-title">${t('treatments_month')}</div><div class="treatments-list">${chips}</div></div>`;
+  }
+
+  function renderMonths() {
+    const bar = document.getElementById('monthsBar');
+    bar.innerHTML = '';
+    t('months').forEach((name, idx) => {
+      const tab = document.createElement('button');
+      tab.className = 'month-tab' + (idx === selectedMonth ? ' active' : '');
+      tab.textContent = name;
+      tab.onclick = () => {
+        selectedMonth = idx;
+        renderMonths();
+        renderCards();
+      };
+      bar.appendChild(tab);
+    });
+
+    setTimeout(() => {
+      const activeTab = bar.querySelector('.active');
+      if (activeTab) activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }, 50);
+  }
+
+  function buildCalendarHTML(card, stats) {
+    const firstDay = new Date(currentYear, selectedMonth, 1).getDay();
+    const startOffset = (firstDay === 0 ? 6 : firstDay - 1);
+    const daysInMonth = new Date(currentYear, selectedMonth + 1, 0).getDate();
+    const weekdays = t('weekdays');
+    const predictedDays = getPredictedDaysInMonth(card, stats, currentYear, selectedMonth);
+
+    let html = `<table class="calendar-table"><thead><tr>`;
+    weekdays.forEach(w => html += `<th>${w}</th>`);
+    html += `</tr></thead><tbody><tr>`;
+
+    for (let i = 0; i < startOffset; i++) html += `<td class="empty-day"></td>`;
+
+    let cellCount = startOffset;
+    for (let day = 1; day <= daysInMonth; day++) {
+      if (cellCount > 0 && cellCount % 7 === 0) html += `</tr><tr>`;
+      const key = `${currentYear}-${selectedMonth}-${day}`;
+      const ev = card.events[key] || {};
+      const isPredicted = predictedDays.has(day);
+
+      const classes = [];
+      if (ev.water) classes.push('day-water');
+      if (ev.feed) classes.push('day-feed');
+      if (ev.treat) classes.push('day-treat');
+      if (isPredicted && !ev.water) classes.push('day-predicted');
+
+      const classAttr = classes.length > 0 ? ` class="${classes.join(' ')}"` : '';
+      const hints = [];
+      if (ev.drug) hints.push(`${t('drug_hint')} ${ev.drug}`);
+      if (isPredicted && !ev.water) hints.push(t('pred_hint'));
+      const titleHint = hints.length > 0 ? ` title="${escapeHtml(hints.join(' · '))}"` : '';
+
+      html += `<td${classAttr} onclick="openDayModal(${card.id}, ${day})"${titleHint}><span class="day-num">${day}</span></td>`;
+      cellCount++;
+    }
+
+    while (cellCount % 7 !== 0) {
+      html += `<td class="empty-day"></td>`;
+      cellCount++;
+    }
+
+    html += `</tr></tbody></table>`;
+    return html;
+  }
+
+  function createCardElement(card, groupIndex, groupLength) {
+    const stats = analyzeWatering(card);
+    const isCollapsed = !!card.collapsed;
+
+    let collapsedHintHTML = '';
+    if (isCollapsed && stats.lastText) {
+      const dueNote = stats.isDue ? ` · <b>${t('collapsed_due')}</b>` : '';
+      collapsedHintHTML = `<div class="collapsed-hint">${t('collapsed_last')} ${stats.lastText}${dueNote}</div>`;
+    }
+
+    const moveZoneBtn = zones.length > 0
+      ? `<button class="icon-btn" onclick="openMoveZoneModal(${card.id})">⇄</button>`
+      : '';
+
+    const cardEl = document.createElement('div');
+    cardEl.className = 'card' + (isCollapsed ? ' collapsed' : '');
+    cardEl.innerHTML = `
+      <div class="card-header">
+        <div class="card-title-group" onclick="toggleCollapse(${card.id})">
+          <span class="badge">🌱</span>
+          <span class="card-title">${escapeHtml(card.name)}</span>
+          ${collapsedHintHTML}
+        </div>
+        <div class="card-controls">
+          ${moveZoneBtn}
+          <button class="icon-btn" onclick="moveCardInGroup(${card.id}, -1)" ${groupIndex === 0 ? 'disabled' : ''}>↑</button>
+          <button class="icon-btn" onclick="moveCardInGroup(${card.id}, 1)" ${groupIndex === groupLength - 1 ? 'disabled' : ''}>↓</button>
+          <button class="icon-btn" onclick="toggleCollapse(${card.id})">${isCollapsed ? '▸' : '▾'}</button>
+          <button class="icon-btn delete-btn" onclick="askDeleteCard(${card.id})">✕</button>
+        </div>
+      </div>
+      <div class="card-body">
+        ${buildCalendarHTML(card, stats)}
+        ${getWateringStatsHTML(stats)}
+        ${getTreatmentsListHTML(card)}
+        <div class="legend">
+          <div class="legend-item"><span class="legend-swatch water"></span> ${t('care_water')}</div>
+          <div class="legend-item"><span class="legend-swatch pred"></span> ${t('care_pred')}</div>
+          <div class="legend-item"><span class="legend-swatch feed"></span> ${t('care_feed')}</div>
+          <div class="legend-item"><span class="legend-swatch treat"></span> ${t('care_treat')}</div>
+        </div>
+      </div>
+    `;
+    return cardEl;
+  }
+
+  function renderCards() {
+    renderTopBanners();
+    const container = document.getElementById('cardsContainer');
+    container.innerHTML = '';
+
+    if (zones.length === 0 && cards.length === 0) {
+      container.innerHTML = `<div class="empty-state">${t('empty_cards')}</div>`;
+      return;
+    }
+
+    zones.forEach((zone, zIndex) => {
+      const zoneCards = cards.filter(c => c.zoneId === zone.id);
+      const dueInZone = zoneCards.filter(c => analyzeWatering(c).isDue).length;
+      const isZoneCollapsed = !!zone.collapsed;
+
+      const zoneSec = document.createElement('div');
+      zoneSec.className = 'zone-section' + (isZoneCollapsed ? ' collapsed' : '');
+
+      const dueBadgeHTML = dueInZone > 0
+        ? `<span class="zone-due-pill">${t('zone_due')} ${dueInZone}</span>`
+        : '';
+
+      zoneSec.innerHTML = `
+        <div class="zone-header">
+          <div class="zone-title-group" onclick="toggleZoneCollapse(${zone.id})">
+            <span class="zone-icon">🏡</span>
+            <span class="zone-title">${escapeHtml(zone.name)}</span>
+            <span class="zone-count-pill">${pluralPlants(zoneCards.length)}</span>
+            ${dueBadgeHTML}
+          </div>
+          <div class="card-controls">
+            <button class="icon-btn" onclick="moveZone(${zIndex}, -1)" ${zIndex === 0 ? 'disabled' : ''}>↑</button>
+            <button class="icon-btn" onclick="moveZone(${zIndex}, 1)" ${zIndex === zones.length - 1 ? 'disabled' : ''}>↓</button>
+            <button class="icon-btn" onclick="toggleZoneCollapse(${zone.id})">${isZoneCollapsed ? '▸' : '▾'}</button>
+            <button class="icon-btn delete-btn" onclick="askDeleteZone(${zone.id})">✕</button>
+          </div>
+        </div>
+      `;
+
+      const listEl = document.createElement('div');
+      listEl.className = 'zone-cards-list';
+
+      if (zoneCards.length === 0) {
+        listEl.innerHTML = `<div class="zone-empty-hint">${t('zone_empty')}</div>`;
+      } else {
+        zoneCards.forEach((c, idx) => listEl.appendChild(createCardElement(c, idx, zoneCards.length)));
+      }
+
+      zoneSec.appendChild(listEl);
+      container.appendChild(zoneSec);
+    });
+
+    const validZoneIds = new Set(zones.map(z => z.id));
+    const unassignedCards = cards.filter(c => !c.zoneId || !validZoneIds.has(c.zoneId));
+
+    if (unassignedCards.length > 0) {
+      if (zones.length > 0) {
+        const header = document.createElement('div');
+        header.className = 'unassigned-header';
+        header.textContent = t('unassigned');
+        container.appendChild(header);
+      }
+      unassignedCards.forEach((c, idx) => container.appendChild(createCardElement(c, idx, unassignedCards.length)));
+    }
+  }
+  function toggleZoneCollapse(zoneId) {
+    const z = zones.find(item => item.id === zoneId);
+    if (z) { z.collapsed = !z.collapsed; saveData(); renderCards(); }
+  }
+
+  function moveZone(index, direction) {
+    const newIndex = index + direction;
+    if (newIndex < 0 || newIndex >= zones.length) return;
+    [zones[index], zones[newIndex]] = [zones[newIndex], zones[index]];
+    saveData();
+    renderCards();
+  }
+
+  function toggleCollapse(id) {
+    const card = cards.find(c => c.id === id);
+    if (card) { card.collapsed = !card.collapsed; saveData(); renderCards(); }
+  }
+
+  function moveCardInGroup(cardId, direction) {
+    const card = cards.find(c => c.id === cardId);
+    if (!card) return;
+
+    const validZoneIds = new Set(zones.map(z => z.id));
+    const isUnassigned = !card.zoneId || !validZoneIds.has(card.zoneId);
+
+    const groupIndices = [];
+    cards.forEach((c, idx) => {
+      const cUnassigned = !c.zoneId || !validZoneIds.has(c.zoneId);
+      if ((isUnassigned && cUnassigned) || (!isUnassigned && c.zoneId === card.zoneId)) {
+        groupIndices.push(idx);
+      }
+    });
+
+    const posInGroup = groupIndices.indexOf(cards.indexOf(card));
+    const targetPos = posInGroup + direction;
+    if (targetPos < 0 || targetPos >= groupIndices.length) return;
+
+    const idxA = groupIndices[posInGroup];
+    const idxB = groupIndices[targetPos];
+    [cards[idxA], cards[idxB]] = [cards[idxB], cards[idxA]];
+
+    saveData();
+    renderCards();
+  }
+
+  function openMoveZoneModal(cardId) {
+    const card = cards.find(c => c.id === cardId);
+    if (!card) return;
+    cardToMoveZoneId = cardId;
+    document.getElementById('moveZoneTitle').textContent = t('move_to_title', { name: card.name });
+
+    const optionsBox = document.getElementById('moveZoneOptions');
+    optionsBox.innerHTML = '';
+
+    zones.forEach(z => {
+      const isCurrent = card.zoneId === z.id;
+      const btn = document.createElement('button');
+      btn.className = 'zone-choice-btn' + (isCurrent ? ' current' : '');
+      btn.innerHTML = `<span>🏡 ${escapeHtml(z.name)}</span><span>${isCurrent ? '✓' : ''}</span>`;
+      btn.onclick = () => assignCardToZone(cardId, z.id);
+      optionsBox.appendChild(btn);
+    });
+
+    const isUnassigned = !card.zoneId;
+    const noneBtn = document.createElement('button');
+    noneBtn.className = 'zone-choice-btn' + (isUnassigned ? ' current' : '');
+    noneBtn.innerHTML = `<span>${t('no_zone_opt')}</span><span>${isUnassigned ? '✓' : ''}</span>`;
+    noneBtn.onclick = () => assignCardToZone(cardId, null);
+    optionsBox.appendChild(noneBtn);
+
+    openModal('moveZoneModal');
+  }
+
+  function assignCardToZone(cardId, targetZoneId) {
+    const card = cards.find(c => c.id === cardId);
+    if (card) {
+      card.zoneId = targetZoneId;
+      if (targetZoneId) {
+        const z = zones.find(item => item.id === targetZoneId);
+        if (z) z.collapsed = false;
+      }
+      saveData();
+      renderCards();
+    }
+    closeModal('moveZoneModal');
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function askDeleteCard(id) {
+    const card = cards.find(c => c.id === id);
+    if (!card) return;
+    deleteTarget = { kind: 'card', id };
+    document.getElementById('deleteConfirmTitle').textContent = t('del_plant_title');
+    document.getElementById('deleteConfirmText').textContent = t('del_plant_text', { name: card.name });
+    openModal('deleteConfirmModal');
+  }
+
+  function askDeleteZone(zoneId) {
+    const z = zones.find(item => item.id === zoneId);
+    if (!z) return;
+    deleteTarget = { kind: 'zone', id: zoneId };
+    document.getElementById('deleteConfirmTitle').textContent = t('del_zone_title');
+    document.getElementById('deleteConfirmText').textContent = t('del_zone_text', { name: z.name });
+    openModal('deleteConfirmModal');
+  }
+
+  document.getElementById('confirmDeleteBtn').onclick = () => {
+    if (deleteTarget) {
+      if (deleteTarget.kind === 'card') {
+        cards = cards.filter(c => c.id !== deleteTarget.id);
+      } else if (deleteTarget.kind === 'zone') {
+        zones = zones.filter(z => z.id !== deleteTarget.id);
+        cards.forEach(c => { if (c.zoneId === deleteTarget.id) c.zoneId = null; });
+      }
+      saveData();
+      renderCards();
+      deleteTarget = null;
+    }
+    closeModal('deleteConfirmModal');
+  };
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function openCopyrightModal() { trackEvent('open_copyright'); openModal('copyrightModal'); }
+  function openSnapshotsModal() { renderSnapshotsList(); openModal('snapshotsModal'); }
+
+  function createSnapshot() {
+    const now = new Date();
+    const locale = currentLang === 'ru' ? 'ru-RU' : 'en-US';
+    const dateLabel = now.toLocaleDateString(locale) + t('snap_at') + now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+    snapshots.unshift({
+      id: Date.now(),
+      label: dateLabel,
+      count: cards.length,
+      zonesCount: zones.length,
+      data: JSON.stringify({ cards, zones })
+    });
+    if (snapshots.length > 5) snapshots.pop();
+    saveSnapshots();
+    renderSnapshotsList();
+    trackEvent('create_snapshot');
+  }
+
+  function restoreSnapshot(id) {
+    const snap = snapshots.find(s => s.id === id);
+    if (!snap) return;
+    const parsed = JSON.parse(snap.data);
+    if (Array.isArray(parsed)) { cards = parsed; }
+    else { cards = parsed.cards || []; zones = parsed.zones || []; }
+    saveData();
+    renderCards();
+    closeModal('snapshotsModal');
+  }
+
+  function deleteSnapshot(id) {
+    snapshots = snapshots.filter(s => s.id !== id);
+    saveSnapshots();
+    renderSnapshotsList();
+  }
+
+  function renderSnapshotsList() {
+    const list = document.getElementById('snapshotsList');
+    if (snapshots.length === 0) {
+      list.innerHTML = `<p style="text-align:center; color:var(--text-muted); font-size:13px; padding:12px 0;">${t('snap_empty')}</p>`;
+      return;
+    }
+    list.innerHTML = snapshots.map(s => `
+      <div class="snapshot-item">
+        <div class="snapshot-info">
+          <b>${s.label}</b><br>
+          <span style="color:var(--text-muted)">${t('snap_plants')} ${s.count}${s.zonesCount ? ' · ' + t('snap_zones') + ' ' + s.zonesCount : ''}</span>
+        </div>
+        <div class="snapshot-actions">
+          <button class="btn-small" style="background:var(--accent); color:#fff;" onclick="restoreSnapshot(${s.id})">${t('snap_restore')}</button>
+          <button class="btn-small" style="background:#fdf2f2; color:#d9534f;" onclick="deleteSnapshot(${s.id})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  let currentWrappedStats = null;
+
+  function calculateYearlyStats(year) {
+    let waterCount = 0, feedCount = 0, treatCount = 0, topCardName = '', topCardActions = 0;
+    cards.forEach(card => {
+      let cardActions = 0;
+      for (const [key, ev] of Object.entries(card.events)) {
+        if (key.startsWith(`${year}-`)) {
+          if (ev.water) { waterCount++; cardActions++; }
+          if (ev.feed) { feedCount++; cardActions++; }
+          if (ev.treat) { treatCount++; cardActions++; }
+        }
+      }
+      if (cardActions > topCardActions) { topCardActions = cardActions; topCardName = card.name; }
+    });
+    return { year, waterCount, feedCount, treatCount, topCardName, topCardActions, totalCards: cards.length };
+  }
+
+  function openWrappedModal(year) {
+    const st = calculateYearlyStats(year);
+    currentWrappedStats = st;
+    trackEvent('open_year_wrapped', { year });
+
+    document.getElementById('wrappedModalTitle').textContent = t('wrapped_title', { year });
+    const favHTML = st.topCardName
+      ? `${t('wrapped_fav')} <b>${escapeHtml(st.topCardName)}</b> (${pluralTimes(st.topCardActions)} ${t('wrapped_care_times')})`
+      : `${t('wrapped_total')} <b>${st.totalCards}</b>`;
+
+    document.getElementById('wrappedPreview').innerHTML = `
+      <div class="wrapped-card">
+        <div class="wrapped-year-badge">FloraRhythm · ${year}</div>
+        <div style="font-size:17px; font-weight:800;">${t('wrapped_sub')}</div>
+        <div class="wrapped-grid">
+          <div class="wrapped-stat"><div class="wrapped-num">${st.waterCount}</div><div class="wrapped-lbl">${t('wrapped_w')}</div></div>
+          <div class="wrapped-stat"><div class="wrapped-num">${st.feedCount}</div><div class="wrapped-lbl">${t('wrapped_f')}</div></div>
+          <div class="wrapped-stat"><div class="wrapped-num">${st.treatCount}</div><div class="wrapped-lbl">${t('wrapped_t')}</div></div>
+        </div>
+        <div class="wrapped-fav">${favHTML}</div>
+      </div>
+    `;
+    openModal('wrappedModal');
+  }
+
+  function downloadWrappedImage() {
+    if (!currentWrappedStats) return;
+    const st = currentWrappedStats;
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080; canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#eef2e6';
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    ctx.fillStyle = '#ffffff';
+    roundRect(ctx, 80, 100, 920, 1150, 56);
+    ctx.fill();
+    ctx.strokeStyle = '#d5dec8';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    ctx.fillStyle = '#6b8e4e';
+    roundRect(ctx, 340, 170, 400, 64, 32);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`FloraRhythm · ${st.year}`, 540, 212);
+
+    ctx.fillStyle = '#2d3624';
+    ctx.font = 'bold 54px sans-serif';
+    ctx.fillText(t('canvas_title'), 540, 320);
+
+    const items = [
+      { icon: '💧', num: st.waterCount, label: t('canvas_w'), color: '#5ea396' },
+      { icon: '🌿', num: st.feedCount, label: t('canvas_f'), color: '#d4a656' },
+      { icon: '🧪', num: st.treatCount, label: t('canvas_t'), color: '#c97b63' }
+    ];
+
+    items.forEach((item, i) => {
+      const y = 390 + i * 190;
+      ctx.fillStyle = '#f6f9f2';
+      roundRect(ctx, 150, y, 780, 160, 32);
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.font = '56px sans-serif';
+      ctx.fillText(item.icon, 200, y + 100);
+
+      ctx.fillStyle = '#2d3624';
+      ctx.font = 'bold 36px sans-serif';
+      ctx.fillText(item.label, 290, y + 92);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = item.color;
+      ctx.font = 'bold 64px sans-serif';
+      ctx.fillText(String(item.num), 870, y + 102);
+    });
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#dce5d0';
+    roundRect(ctx, 150, 990, 780, 130, 32);
+    ctx.fill();
+    ctx.fillStyle = '#2d3624';
+    ctx.font = 'bold 32px sans-serif';
+    const favLine = st.topCardName ? `${t('canvas_fav')} ${st.topCardName}` : `${t('canvas_total')} ${st.totalCards}`;
+    ctx.fillText(favLine, 540, 1068);
+
+    ctx.fillStyle = '#727d67';
+    ctx.font = '24px sans-serif';
+    ctx.fillText('FloraRhythm by Natallia Stryhun', 540, 1195);
+
+    const link = document.createElement('a');
+    link.download = `FloraRhythm_${st.year}_Summary.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    trackEvent('download_wrapped_image', { year: st.year });
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  document.getElementById('openAddModalBtn').onclick = () => {
+    document.getElementById('cardNameInput').value = '';
+    updateAddModalTypeUI();
+    populateZoneSelect();
+    openModal('addCardModal');
+    setTimeout(() => document.getElementById('cardNameInput').focus(), 100);
+  };
+
+  function populateZoneSelect() {
+    const select = document.getElementById('newCardZoneSelect');
+    select.innerHTML = `<option value="">${t('no_zone_opt')}</option>`;
+    zones.forEach(z => {
+      const opt = document.createElement('option');
+      opt.value = z.id;
+      opt.textContent = `🏡 ${z.name}`;
+      select.appendChild(opt);
+    });
+    const openZone = zones.find(z => !z.collapsed) || zones[0];
+    if (openZone) select.value = openZone.id;
+  }
+
+  function updateAddModalTypeUI() {
+    const isPlant = (selectedCardType === 'Растение');
+    const zoneWrap = document.getElementById('zoneSelectWrap');
+    const input = document.getElementById('cardNameInput');
+    if (isPlant) {
+      zoneWrap.style.display = zones.length > 0 ? 'block' : 'none';
+      input.placeholder = t('placeholder_plant');
+    } else {
+      zoneWrap.style.display = 'none';
+      input.placeholder = t('placeholder_zone');
+    }
+  }
+
+  document.querySelectorAll('.type-option').forEach(opt => {
+    opt.onclick = () => {
+      document.querySelectorAll('.type-option').forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+      selectedCardType = opt.dataset.type;
+      updateAddModalTypeUI();
+    };
+  });
+
+  document.getElementById('saveCardBtn').onclick = () => {
+    const name = document.getElementById('cardNameInput').value.trim();
+    if (!name) {
+      alert(selectedCardType === 'Растение' ? t('alert_enter_plant') : t('alert_enter_zone'));
+      return;
+    }
+
+    if (selectedCardType === 'Зона') {
+      zones.push({ id: Date.now(), name: name, collapsed: false });
+      trackEvent('add_zone');
+    } else {
+      const rawZoneVal = document.getElementById('newCardZoneSelect').value;
+      const zoneId = rawZoneVal ? Number(rawZoneVal) : null;
+      cards.push({ id: Date.now(), type: 'Растение', name: name, zoneId: zoneId, collapsed: false, events: {} });
+      if (zoneId) {
+        const z = zones.find(item => item.id === zoneId);
+        if (z) z.collapsed = false;
+      }
+      trackEvent('add_card', { has_zone: !!zoneId });
+    }
+
+    saveData();
+    renderCards();
+    closeModal('addCardModal');
+  };
+
+  function openDayModal(cardId, day) {
+    activeEdit = { cardId, day };
+    const card = cards.find(c => c.id === cardId);
+    const key = `${currentYear}-${selectedMonth}-${day}`;
+    const ev = card.events[key] || {};
+    const monthsGen = t('months_gen');
+
+    document.getElementById('dayModalTitle').textContent = currentLang === 'en'
+      ? `${monthsGen[selectedMonth]} ${day} — ${card.name}`
+      : `${day} ${monthsGen[selectedMonth]} — ${card.name}`;
+
+    document.getElementById('chkWater').checked = !!ev.water;
+    document.getElementById('chkFeed').checked = !!ev.feed;
+    document.getElementById('chkTreat').checked = !!ev.treat;
+    document.getElementById('drugNameInput').value = ev.drug || '';
+
+    updateCareUI();
+    openModal('dayModal');
+  }
+
+  function updateCareUI() {
+    ['Water', 'Feed', 'Treat'].forEach(type => {
+      const chk = document.getElementById('chk' + type);
+      const opt = document.getElementById('opt' + type);
+      opt.classList.toggle('checked', chk.checked);
+    });
+    const treatChecked = document.getElementById('chkTreat').checked;
+    document.getElementById('drugInputWrap').classList.toggle('visible', treatChecked);
+  }
+
+  ['chkWater', 'chkFeed', 'chkTreat'].forEach(id => {
+    document.getElementById(id).addEventListener('change', updateCareUI);
+  });
+
+  document.getElementById('saveDayBtn').onclick = () => {
+    if (!activeEdit) return;
+    const card = cards.find(c => c.id === activeEdit.cardId);
+    const key = `${currentYear}-${selectedMonth}-${activeEdit.day}`;
+
+    const water = document.getElementById('chkWater').checked;
+    const feed = document.getElementById('chkFeed').checked;
+    const treat = document.getElementById('chkTreat').checked;
+    const drug = treat ? document.getElementById('drugNameInput').value.trim() : '';
+
+    if (!water && !feed && !treat) {
+      delete card.events[key];
+    } else {
+      card.events[key] = { water, feed, treat, drug };
+      trackEvent('log_care', { water, feed, treat });
+    }
+
+    saveData();
+    renderCards();
+    closeModal('dayModal');
+  };
+
+  function exportBackup() {
+    const payload = { cards, zones };
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute("href", dataStr);
+    downloadAnchor.setAttribute("download", `FloraRhythm_backup_${new Date().toISOString().slice(0,10)}.json`);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+    trackEvent('export_backup');
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (Array.isArray(imported)) { cards = imported; }
+        else if (imported && Array.isArray(imported.cards)) { cards = imported.cards; zones = imported.zones || []; }
+        else { alert(t('import_bad')); return; }
+        migrateLegacyZones();
+        saveData();
+        renderCards();
+        alert(t('import_ok'));
+      } catch (err) { alert(t('import_err')); }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
+  });
+
+  applyStaticTranslations();
+  renderMonths();
+  renderCards();
+  checkAndFireNotification(false);
+</script>
+</body>
+</html>
