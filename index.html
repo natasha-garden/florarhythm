@@ -27,6 +27,7 @@
   })();
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  if (localStorage.getItem('florarhythm_consent') === 'denied') { window['ga-disable-G-4HSWKC99DK'] = true; }
   gtag('js', new Date());
   gtag('config', 'G-4HSWKC99DK');
 </script>
@@ -2164,6 +2165,41 @@
   renderMonths();
   renderCards();
   checkAndFireNotification(false);
+
+// Баннер согласия на аналитику (GDPR / Privacy)
+  (function initConsentBanner() {
+    const consent = localStorage.getItem('florarhythm_consent');
+    if (consent) return; // Выбор уже сделан
+
+    const banner = document.createElement('div');
+    banner.style.cssText = 'position:fixed; bottom:92px; left:16px; right:16px; max-width:448px; margin:0 auto; background:#ffffff; border:1.5px solid #c7d4b6; border-radius:18px; padding:12px 14px; box-shadow:0 6px 20px rgba(45,54,36,0.14); z-index:40; font-size:12.5px; color:#2d3624; display:flex; flex-direction:column; gap:8px;';
+    
+    const text = currentLang === 'ru'
+      ? '🌱 Мы используем анонимную статистику (Google Analytics), чтобы улучшать приложение. Ваши записи о растениях никуда не передаются.'
+      : '🌱 We use anonymous analytics (Google Analytics) to improve the app. Your plant logs never leave your device.';
+    const btnYes = currentLang === 'ru' ? 'Принять' : 'Accept';
+    const btnNo = currentLang === 'ru' ? 'Отказаться' : 'Decline';
+
+    banner.innerHTML = `
+      <div>${text}</div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button id="consentNo" style="padding:6px 12px; border-radius:10px; border:1px solid #d5dec8; background:#eef2e6; color:#727d67; font-weight:600; cursor:pointer;">${btnNo}</button>
+        <button id="consentYes" style="padding:6px 14px; border-radius:10px; border:none; background:#6b8e4e; color:#fff; font-weight:600; cursor:pointer;">${btnYes}</button>
+      </div>
+    `;
+    document.body.appendChild(banner);
+
+    document.getElementById('consentYes').onclick = () => {
+      localStorage.setItem('florarhythm_consent', 'granted');
+      banner.remove();
+    };
+    document.getElementById('consentNo').onclick = () => {
+      localStorage.setItem('florarhythm_consent', 'denied');
+      window['ga-disable-G-4HSWKC99DK'] = true;
+      banner.remove();
+    };
+  })();
+
 </script>
 </body>
 </html>
