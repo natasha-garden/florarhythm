@@ -1,4 +1,4 @@
-const CACHE_NAME = 'florarhythm-v1.0.1';
+const CACHE_NAME = 'florarhythm-v1.0.2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -52,6 +52,31 @@ self.addEventListener('fetch', (event) => {
         .catch(() => cachedResponse);
 
       return cachedResponse || fetchPromise;
+    })
+  );
+});
+// Прием фонового Push-уведомления, даже когда приложение закрыто
+self.addEventListener('push', (event) => {
+  const title = '🌱 FloraRhythm';
+  const options = {
+    body: 'Пора заглянуть в календарь — некоторым растениям нужен полив! / Time to check your plants!',
+    icon: './icon.png',
+    badge: './icon.png',
+    data: { url: './' }
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(title, options)
+  );
+});
+
+// Открытие приложения при нажатии на уведомление в шторке
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      if (clientList.length > 0) return clientList[0].focus();
+      return clients.openWindow('./');
     })
   );
 });
