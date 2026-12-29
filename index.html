@@ -1371,7 +1371,7 @@
     return null;
   }
 
-  function renderTopBanners() {
+  function renderTopBanners() { //onclick="enableBrowserNotifications(this)"
     const box = document.getElementById('topBanners');
     box.innerHTML = '';
 
@@ -1394,7 +1394,7 @@
       banner.className = 'reminder-banner';
       banner.innerHTML = `
         <span>${t('banner_due')} ${names}</span>
-        ${notifSupported && !notifGranted ? `<button class="notify-toggle-btn" onclick="rNotifications()">${t('banner_remind_btn')}</button>` : ''}
+        ${notifSupported && !notifGranted ? `<button class="notify-toggle-btn" onclick="enableBrowserNotifications(this)>${t('banner_remind_btn')}</button>` : ''}
       `;
       box.appendChild(banner);
     } else if (notifSupported && Notification.permission === 'default' && cards.length > 0) {
@@ -1402,45 +1402,37 @@
       banner.className = 'reminder-banner';
       banner.innerHTML = `
         <span>${t('banner_ask_notif')}</span>
-        <button class="notify-toggle-btn" onclick="rNotifications()">${t('banner_enable_btn')}</button>
+        <button class="notify-toggle-btn" onclick="enableBrowserNotifications(this)>${t('banner_enable_btn')}</button>
       `;
       box.appendChild(banner);
     }
   }
   
-   function enableBrowserNotifications() {
+   function enableBrowserNotifications(btnEl) {
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
     if (!('Notification' in window)) {
-      alert(isIOS && !isStandalone ? t('notif_ios_hint') : t('notif_denied_hint'));
+      if (btnEl) btnEl.textContent = isIOS && !isStandalone ? '📲 Добавьте на экран Домой' : '❌ Не поддерживается';
       return;
     }
 
     if (Notification.permission === 'denied') {
-      alert(t('notif_denied_hint'));
+      if (btnEl) btnEl.textContent = '🚫 Заблокировано в настройках';
       return;
     }
 
-    if (Notification.permission === 'granted') {
-      syncPushSchedule();
-      checkAndFireNotification(true);
-      renderTopBanners();
-      alert(t('notif_enabled'));
-      return;
-    }
+    if (btnEl) btnEl.textContent = '⏳ Подключаем...';
 
     Notification.requestPermission().then(function(perm) {
-      renderTopBanners();
       if (perm === 'granted') {
-        syncPushSchedule();
+        syncPushSchedule(btnEl);
         checkAndFireNotification(true);
-        alert(t('notif_enabled'));
       } else {
-        alert(t('notif_denied_hint'));
+        if (btnEl) btnEl.textContent = '🚫 Разрешение не дано';
       }
     }).catch(function(err) {
-      alert('Notification error: ' + (err && err.message ? err.message : perm));
+      if (btnEl) btnEl.textContent = '❌ Ошибка: ' + (err.message || 'perm');
     });
   }
 
@@ -2260,8 +2252,15 @@
     return earliest;
   }
 
-  async function syncPushSchedule() {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  async function syncPushSchedule(btnEl) {
+    if (!('serviceWorker' in navigator)) {
+      if (btnEl) btnEl.textContent = '❌ Нет SW';
+      return;
+    }
+    if (!('PushManager' in window)) {
+      if (btnEl) btnEl.textContent = '❌ Нет PushManager';
+      return;
+    }
     if (Notification.permission !== 'granted') return;
 
     try {
@@ -2274,12 +2273,21 @@
         });
       }
       const nextWaterDate = getEarliestNextWaterDate();
-      await fetch(PUSH_WORKER_URL, {
+      const resp = await fetch(PUSH_WORKER_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ subscription: sub, nextWaterDate, lang: currentLang })
       });
-    } catch (e) {}
+
+      if (resp.ok) {
+        if (btnEl) btnEl.textContent = '✅ Готово!';
+        setTimeout(() => renderTopBanners(), 1500);
+      } else {
+        if (btnEl) btnEl.textContent = '❌ Сервер: ' + resp.status;
+      }
+    } catch (e) {
+      if (btnEl) btnEl.textContent = '❌ Сбой: ' + (e.message || 'push');
+    }
   }
 </script>
 </body>
