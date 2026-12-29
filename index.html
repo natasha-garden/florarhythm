@@ -746,6 +746,51 @@
     color: #543e14;
   }
 
+    .snooze-btn {
+    background-color: #ffffff;
+    border: 1px solid #9ec5cf;
+    color: #2f5b66;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-left: auto;
+    white-space: nowrap;
+    transition: background-color 0.15s, transform 0.1s;
+  }
+  .snooze-btn:active {
+    transform: scale(0.95);
+    background-color: #d6ebf0;
+  }
+  .due-chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .due-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffffff;
+    border: 1px solid #b5d6e0;
+    padding: 4px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .due-chip-snooze {
+    background: #eef6f8;
+    border: 1px solid #9ec5cf;
+    color: #2f5b66;
+    border-radius: 7px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
 </style>
 </head>
 <body>
@@ -1020,6 +1065,8 @@
       import_err: "Ошибка при чтении файла",
       legal_rights: "Все права защищены.",
       legal_body: "Данное веб-приложение, включая его исходный код, дизайн интерфейса, структуру базы данных и алгоритмы расчета ритма ухода за растениями, является объектом интеллектуальной собственности Natallia Stryhun. Копирование, модификация, распространение или коммерческое использование без письменного разрешения правообладателя запрещены.",
+      snooze_btn: "⏳ Еще влажно",
+      snoozed_note: "(отложено на 1 дн.)",
       guide_btn: "Гид",
       guide_title: "📖 Инструкция и установка",
       guide_install_t: "📲 Установка ярлыка на телефон",
@@ -1124,6 +1171,8 @@
       import_err: "Error reading file",
       legal_rights: "All rights reserved.",
       legal_body: "This web application, including its source code, UI/UX design, database structure, and plant care rhythm algorithms, is the intellectual property of Natallia Stryhun. Unauthorized copying, modification, distribution, or commercial use without written permission is strictly prohibited.",
+      snooze_btn: "⏳ Still moist",
+      snoozed_note: "(snoozed 1d)",
       guide_btn: "Guide",
       guide_title: "📖 App Guide & Installation",
       guide_install_t: "📲 Install on Your Phone",
@@ -1299,6 +1348,15 @@
     return `${n} растений`;
   }
 
+  function snoozeWatering(cardId) {
+    const card = cards.find(c => c.id === cardId);
+    if (!card) return;
+    card.snoozeDays = (card.snoozeDays || 0) + 1;
+    saveData(); // Сохраняет и сразу обновляет дату в Cloudflare через push.js
+    renderCards();
+    trackEvent('snooze_watering', { snooze_days: card.snoozeDays });
+  }
+
   function analyzeWatering(card) {
     const waterDates = [];
     for (const [key, ev] of Object.entries(card.events)) {
@@ -1333,11 +1391,25 @@
     }
 
     const avgDays = Math.max(1, Math.round(totalDiffDays / (waterDates.length - 1)));
-    const freqText = avgDays === 1 ? t('every_day') : `${t('every_n_days')} ${pluralDays(avgDays)}`;
-    const isDue = daysSinceLast >= avgDays;
+    const snoozeDays = card.snoozeDays || 0;
+    const effectiveTargetDays = avgDays + snoozeDays;
 
-    return { count: waterDates.length, lastText, lastDate, freqText, avgDays, daysSinceLast, isDue };
+    const freqText = avgDays === 1 ? t('every_day') : `${t('every_n_days')} ${pluralDays(avgDays)}`;
+    const isDue = daysSinceLast >= effectiveTargetDays;
+
+    return {
+      count: waterDates.length,
+      lastText,
+      lastDate,
+      freqText,
+      avgDays,
+      snoozeDays,
+      effectiveTargetDays,
+      daysSinceLast,
+      isDue
+    };
   }
+
 
   function getPredictedDaysInMonth(card, stats, year, month) {
     const predictedDays = new Set();
@@ -1346,7 +1418,7 @@
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    let cursor = new Date(stats.lastDate.getTime());
+    let cursor = new Date(stats.lastDate.getTime() + (stats.snoozeDays || 0) * 24 * 60 * 60 * 1000);
     const stepMs = stats.avgDays * 24 * 60 * 60 * 1000;
 
     for (let i = 0; i < 6; i++) {
@@ -1371,7 +1443,7 @@
     return null;
   }
 
-  function renderTopBanners() { //onclick="enableBrowserNotifications(this)"
+  function renderTopBanners() {
     const box = document.getElementById('topBanners');
     box.innerHTML = '';
 
@@ -1389,12 +1461,23 @@
     const notifGranted = notifSupported && Notification.permission === 'granted';
 
     if (dueCards.length > 0) {
-      const names = dueCards.map(c => `<b>${escapeHtml(c.name)}</b>`).join(', ');
+      const chips = dueCards.map(c => `
+        <span class="due-chip">
+          <span>🌱 ${escapeHtml(c.name)}</span>
+          <button class="due-chip-snooze" onclick="snoozeWatering(${c.id})">${t('snooze_btn')}</button>
+        </span>
+      `).join('');
+
       const banner = document.createElement('div');
       banner.className = 'reminder-banner';
+      banner.style.flexDirection = 'column';
+      banner.style.alignItems = 'stretch';
       banner.innerHTML = `
-        <span>${t('banner_due')} ${names}</span>
-        ${notifSupported && !notifGranted ? `<button class="notify-toggle-btn" onclick="enableBrowserNotifications(this)>${t('banner_remind_btn')}</button>` : ''}
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <b>${t('banner_due')}</b>
+          ${!notifGranted ? `<button class="notify-toggle-btn" onclick="enableBrowserNotifications()">${t('banner_remind_btn')}</button>` : ''}
+        </div>
+        <div class="due-chips-wrap">${chips}</div>
       `;
       box.appendChild(banner);
     } else if (notifSupported && Notification.permission === 'default' && cards.length > 0) {
@@ -1402,7 +1485,7 @@
       banner.className = 'reminder-banner';
       banner.innerHTML = `
         <span>${t('banner_ask_notif')}</span>
-        <button class="notify-toggle-btn" onclick="enableBrowserNotifications(this)>${t('banner_enable_btn')}</button>
+        <button class="notify-toggle-btn" onclick="enableBrowserNotifications()">${t('banner_enable_btn')}</button>
       `;
       box.appendChild(banner);
     }
@@ -1456,15 +1539,27 @@
     }
   }
 
-  function getWateringStatsHTML(stats) {
-    if (stats.count === 0) return `<div class="stats-box muted">${t('stats_empty')}</div>`;
+  function getWateringStatsHTML(stats, cardId) {
+    if (stats.count === 0) {
+      return `<div class="stats-box muted">${t('stats_empty')}</div>`;
+    }
     if (stats.count === 1) {
       const info = stats.lastText ? ` (${t('stats_last')} ${stats.lastText})` : '';
       return `<div class="stats-box">${t('stats_one')}${info}</div>`;
     }
     const lastPart = stats.lastText ? ` · ${t('stats_last')} ${stats.lastText}` : '';
+    const snoozeNote = (!stats.isDue && stats.snoozeDays > 0) ? ` <span style="color:var(--text-muted)">${t('snoozed_note')}</span>` : '';
     const dueBadge = stats.isDue ? ` <b>${t('stats_due')}</b>` : '';
-    return `<div class="stats-box${stats.isDue ? ' due' : ''}">${t('stats_avg')} <b>${stats.freqText}</b>${lastPart}${dueBadge}</div>`;
+    const snoozeBtn = stats.isDue
+      ? `<button class="snooze-btn" onclick="snoozeWatering(${cardId})">${t('snooze_btn')}</button>`
+      : '';
+
+    return `
+      <div class="stats-box${stats.isDue ? ' due' : ''}">
+        <div style="flex:1;">${t('stats_avg')} <b>${stats.freqText}</b>${lastPart}${snoozeNote}${dueBadge}</div>
+        ${snoozeBtn}
+      </div>
+    `;
   }
 
   function getTreatmentsListHTML(card) {
@@ -1598,7 +1693,7 @@
     return html;
   }
 
-  function createCardElement(card, groupIndex, groupLength) {
+  function createCardElement(card, groupIndex, groupLength) { 
     const stats = analyzeWatering(card);
     const isCollapsed = !!card.collapsed;
 
@@ -1631,7 +1726,7 @@
       </div>
       <div class="card-body">
         ${buildCalendarHTML(card, stats)}
-        ${getWateringStatsHTML(stats)}
+        ${getWateringStatsHTML(stats, card.id)}
         ${getTreatmentsListHTML(card)}
         <div class="legend">
           <div class="legend-item"><span class="legend-swatch water"></span> ${t('care_water')}</div>
@@ -2138,6 +2233,7 @@
     if (!water && !feed && !treat) {
       delete card.events[key];
     } else {
+      if (water) card.snoozeDays = 0;
       card.events[key] = { water, feed, treat, drug };
       trackEvent('log_care', { water, feed, treat });
     }
