@@ -749,22 +749,14 @@
 </head>
 <body>
 
-  <header class="app-topbar">
+   <header class="app-topbar">
     <div class="brand-title">🌱 FloraRhythm</div>
     <div class="header-actions">
-      <button class="pill-btn" onclick="openGuideModal()" title="Guide">❓ <span data-i18n="guide_btn">Гид</span></button>
+      <button class="pill-btn" onclick="openGuideModal()" title="Guide" style="padding: 6px 9px;">❓</button>
       <button class="pill-btn" id="langToggleBtn" onclick="toggleLanguage()">🌐 EN</button>
-      <a href="https://boosty.to" target="_blank" rel="noopener" class="pill-btn boosty-link" onclick="trackEvent('click_boosty')">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M13.5 2L5 14h6.5l-1 8L19 10h-6.5l1-8z"/>
-        </svg>
-        <span>Boosty</span>
-      </a>
-      <a href="mailto:natasha.gd.93@gmail.com" class="pill-btn" onclick="trackEvent('click_feedback')">
-        ✉️ <span data-i18n="feedback">Отзыв</span>
-      </a>
     </div>
   </header>
+
 
   <div class="months-bar" id="monthsBar"></div>
   <div class="top-banners" id="topBanners"></div>
@@ -774,8 +766,16 @@
     <button class="backup-btn" onclick="openSnapshotsModal()" data-i18n="btn_snapshots">📸 Снимки</button>
     <button class="backup-btn" onclick="exportBackup()" data-i18n="btn_export">💾 В файл</button>
     <button class="backup-btn" onclick="document.getElementById('importFile').click()" data-i18n="btn_import">📂 Из файла</button>
+    <a href="https://boosty.to" target="_blank" rel="noopener" class="pill-btn boosty-link" onclick="trackEvent('click_boosty')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2L5 14h6.5l-1 8L19 10h-6.5l1-8z"/></svg>
+      <span>Boosty</span>
+    </a>
+    <a href="mailto:natasha.gd.93@gmail.com" class="pill-btn" onclick="trackEvent('click_feedback')">
+      ✉️ <span data-i18n="feedback">Отзыв</span>
+    </a>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
   </div>
+
 
   <footer class="app-footer">
     <button class="copyright-link" onclick="openCopyrightModal()">
@@ -1030,7 +1030,6 @@
       guide_f2: "<b>Прогноз полива:</b> начиная со 2-го полива, ритм считается автоматически, а будущие даты подсвечиваются голубым пунктиром (включая следующий год).",
       guide_f3: "<b>Зоны и порядок:</b> объединяйте растения по локациям, сворачивайте карточки и переносите их кнопкой <b>⇄</b>.",
       guide_backup_warn: "<b>💾 Как не потерять записи:</b> данные хранятся прямо в вашем телефоне. Очистка кэша ярлык не удалит, но <b>удаление ярлыка или очистка «данных сайтов» сотрет записи и снимки</b>. А вот файл, скачанный через <b>«💾 В файл»</b>, сохраняется в папку «Загрузки» устройства и не зависит от браузера — из него всегда можно восстановить данные."
-
     },
     en: {
       page_title: "FloraRhythm — Plant Care Calendar",
@@ -1135,7 +1134,6 @@
       guide_f2: "<b>Smart forecast:</b> after 2 waterings, your average rhythm is calculated and future dates are highlighted in light blue (including next year).",
       guide_f3: "<b>Zones & sorting:</b> group plants by room/window, collapse folders, and move cards via <b>⇄</b>.",
       guide_backup_warn: "<b>💾 How to keep your data safe:</b> logs are stored locally on your device. Clearing cache won't remove the icon, but <b>deleting the app icon or clearing “Site Data” will erase logs and snapshots</b>. However, a backup saved via <b>“💾 Export”</b> stays in your device's Downloads folder independently of the browser and can be restored anytime."
-
     }
   };
 
