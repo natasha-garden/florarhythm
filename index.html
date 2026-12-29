@@ -749,7 +749,7 @@
 </style>
 </head>
 <body>
-
+  <script src="push.js"></script>
    <header class="app-topbar">
     <div class="brand-title">🌱 FloraRhythm</div>
     <div class="header-actions">
@@ -2227,68 +2227,8 @@
     };
   })();
 
-  // Синхронизация ближайшей даты полива с Cloudflare Worker
-  const PUSH_WORKER_URL = 'https://florarhythm-push.kreker5310.workers.dev';
-  const VAPID_PUBLIC_KEY = 'BHnoqjOlRJeqjwX192FzLqN7TfDKXv-WHhesA7xCkIwAnmaYVv9n58l0Uf9gmjRPzhw-ePIcn2CDSRNRaBYC9gU';
-
-  function urlBase64ToUint8Array(base64String) {
-    const padding = '='.repeat((4 - base64String.length % 4) % 4);
-    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-    const rawData = window.atob(base64);
-    return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
-  }
-
-  function getEarliestNextWaterDate() {
-    let earliest = null;
-    cards.forEach(card => {
-      const stats = analyzeWatering(card);
-      if (stats.avgDays && stats.lastDate) {
-        const targetMs = stats.lastDate.getTime() + (stats.avgDays + (stats.snoozeDays || 0)) * 24 * 60 * 60 * 1000;
-        const targetDate = new Date(targetMs);
-        const iso = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${String(targetDate.getDate()).padStart(2, '0')}`;
-        if (!earliest || iso < earliest) earliest = iso;
-      }
-    });
-    return earliest;
-  }
-
-  async function syncPushSchedule(btnEl) {
-    if (!('serviceWorker' in navigator)) {
-      if (btnEl) btnEl.textContent = '❌ Нет SW';
-      return;
-    }
-    if (!('PushManager' in window)) {
-      if (btnEl) btnEl.textContent = '❌ Нет PushManager';
-      return;
-    }
-    if (Notification.permission !== 'granted') return;
-
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      let sub = await reg.pushManager.getSubscription();
-      if (!sub) {
-        sub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-        });
-      }
-      const nextWaterDate = getEarliestNextWaterDate();
-      const resp = await fetch(PUSH_WORKER_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subscription: sub, nextWaterDate, lang: currentLang })
-      });
-
-      if (resp.ok) {
-        if (btnEl) btnEl.textContent = '✅ Готово!';
-        setTimeout(() => renderTopBanners(), 1500);
-      } else {
-        if (btnEl) btnEl.textContent = '❌ Сервер: ' + resp.status;
-      }
-    } catch (e) {
-      if (btnEl) btnEl.textContent = '❌ Сбой: ' + (e.message || 'push');
-    }
-  }
+ 
+  
 </script>
 </body>
 </html>
