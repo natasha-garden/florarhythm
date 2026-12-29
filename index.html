@@ -691,6 +691,60 @@
   .btn { flex: 1; padding: 13px; border-radius: 14px; font-size: 15px; font-weight: 600; border: none; cursor: pointer; }
   .btn-cancel { background-color: var(--bg-olive); color: var(--text-muted); }
   .btn-save { background-color: var(--accent); color: #ffffff; }
+
+  .year-nav-btn {
+    padding: 8px 14px;
+    border-radius: 20px;
+    background-color: var(--accent-light);
+    border: 1.5px solid #b5c79e;
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .year-nav-btn:active {
+    transform: scale(0.95);
+    background-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .guide-section {
+    background-color: #fafcf8;
+    border: 1.5px solid var(--border-color);
+    border-radius: 16px;
+    padding: 13px 14px;
+    margin-bottom: 12px;
+  }
+  .guide-section-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--accent-dark);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .guide-list {
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-main);
+  }
+  .guide-list li {
+    margin-bottom: 5px;
+  }
+  .guide-warning {
+    background-color: #fdf6e9;
+    border: 1.5px solid #e6cfa3;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #543e14;
+  }
+
 </style>
 </head>
 <body>
@@ -698,6 +752,7 @@
   <header class="app-topbar">
     <div class="brand-title">🌱 FloraRhythm</div>
     <div class="header-actions">
+      <button class="pill-btn" onclick="openGuideModal()" title="Guide">❓ <span data-i18n="guide_btn">Гид</span></button>
       <button class="pill-btn" id="langToggleBtn" onclick="toggleLanguage()">🌐 EN</button>
       <a href="https://boosty.to" target="_blank" rel="noopener" class="pill-btn boosty-link" onclick="trackEvent('click_boosty')">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
@@ -835,6 +890,40 @@
       </div>
     </div>
   </div>
+
+    <!-- Модальное окно Справки и установки -->
+  <div class="modal-overlay" id="guideModal">
+    <div class="modal-sheet">
+      <div class="modal-title" data-i18n="guide_title">📖 Как пользоваться и установить</div>
+
+      <div class="guide-section">
+        <div class="guide-section-title" data-i18n="guide_install_t">📲 Установка как приложение (на экран Домой)</div>
+        <ul class="guide-list">
+          <li data-i18n="guide_ios"><b>iPhone (Safari):</b> нажмите кнопку «Поделиться» (квадрат со стрелкой вверх внизу экрана) → выберите «На экран „Домой“» → «Добавить».</li>
+          <li data-i18n="guide_android"><b>Android (Chrome / Яндекс):</b> нажмите меню «⋮» (три точки в углу) → «Добавить на гл. экран» или «Установить приложение».</li>
+          <li data-i18n="guide_perm"><b>Важно:</b> если телефон попросит разрешение браузеру на создание ярлыков рабочего стола — обязательно разрешите. После этого приложение будет работать даже без интернета!</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-section-title" data-i18n="guide_feat_t">🌿 Основные возможности</div>
+        <ul class="guide-list">
+          <li data-i18n="guide_f1"><b>Цветовой календарь:</b> бирюзовый — полив, песочный — подкормка, коралловый — обработка (с записью препарата).</li>
+          <li data-i18n="guide_f2"><b>Умный прогноз:</b> после 2-го полива приложение вычисляет ваш средний интервал и подсвечивает будущие даты бледно-голубым пунктиром (включая переход на следующий год).</li>
+          <li data-i18n="guide_f3"><b>Зоны-папки:</b> группируйте растения по комнатам или окнам и переносите их кнопкой <b>⇄</b>.</li>
+        </ul>
+      </div>
+
+      <div class="guide-warning" data-i18n="guide_backup_warn">
+        <b>💾 Как не потерять записи:</b> все данные хранятся локально в памяти вашего устройства. Очистка кэша ярлык не удалит, но <b>удаление самого ярлыка или очистка «данных сайтов» в браузере сотрет историю</b>. Периодически нажимайте «📸 Снимки» или «💾 В файл», чтобы сохранять резервную копию.
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-save" onclick="closeModal('guideModal')" data-i18n="got_it">Понятно</button>
+      </div>
+    </div>
+  </div>
+
 <script>
   const I18N = {
     ru: {
@@ -928,7 +1017,19 @@
       import_ok: "Записи успешно восстановлены!",
       import_err: "Ошибка при чтении файла",
       legal_rights: "Все права защищены.",
-      legal_body: "Данное веб-приложение, включая его исходный код, дизайн интерфейса, структуру базы данных и алгоритмы расчета ритма ухода за растениями, является объектом интеллектуальной собственности Natallia Stryhun. Копирование, модификация, распространение или коммерческое использование без письменного разрешения правообладателя запрещены."
+      legal_body: "Данное веб-приложение, включая его исходный код, дизайн интерфейса, структуру базы данных и алгоритмы расчета ритма ухода за растениями, является объектом интеллектуальной собственности Natallia Stryhun. Копирование, модификация, распространение или коммерческое использование без письменного разрешения правообладателя запрещены.",
+      guide_btn: "Гид",
+      guide_title: "📖 Инструкция и установка",
+      guide_install_t: "📲 Установка ярлыка на телефон",
+      guide_ios: "<b>iPhone (Safari):</b> нажмите «Поделиться» (квадрат со стрелкой внизу) → «На экран „Домой“» → «Добавить».",
+      guide_android: "<b>Android (Chrome):</b> нажмите «⋮» (три точки справа сверху) → «Добавить на гл. экран» или «Установить приложение».",
+      guide_perm: "<b>Важно:</b> дайте браузеру разрешение на создание ярлыков рабочего стола, если телефон запросит его. После установки трекер работает оффлайн.",
+      guide_feat_t: "🌿 Как пользоваться",
+      guide_f1: "<b>Цвета дней:</b> бирюзовый — полив, песочный — подкормка, коралловый — обработка (можно указать препарат).",
+      guide_f2: "<b>Прогноз полива:</b> начиная со 2-го полива, ритм считается автоматически, а будущие даты подсвечиваются голубым пунктиром (включая следующий год).",
+      guide_f3: "<b>Зоны и порядок:</b> объединяйте растения по локациям, сворачивайте карточки и переносите их кнопкой <b>⇄</b>.",
+      guide_backup_warn: "<b>💾 Сохраняйте копии:</b> данные хранятся прямо в вашем телефоне. Очистка кэша ярлык не удалит, но <b>удаление ярлыка или очистка «данных сайтов» сотрет записи</b>. Раз в месяц нажимайте «📸 Снимки» или «💾 В файл»."
+
     },
     en: {
       page_title: "FloraRhythm — Plant Care Calendar",
@@ -1021,7 +1122,19 @@
       import_ok: "Records restored successfully!",
       import_err: "Error reading file",
       legal_rights: "All rights reserved.",
-      legal_body: "This web application, including its source code, UI/UX design, database structure, and plant care rhythm algorithms, is the intellectual property of Natallia Stryhun. Unauthorized copying, modification, distribution, or commercial use without written permission is strictly prohibited."
+      legal_body: "This web application, including its source code, UI/UX design, database structure, and plant care rhythm algorithms, is the intellectual property of Natallia Stryhun. Unauthorized copying, modification, distribution, or commercial use without written permission is strictly prohibited.",
+      guide_btn: "Guide",
+      guide_title: "📖 App Guide & Installation",
+      guide_install_t: "📲 Install on Your Phone",
+      guide_ios: "<b>iPhone (Safari):</b> tap the Share button (square with arrow at the bottom) → “Add to Home Screen” → “Add”.",
+      guide_android: "<b>Android (Chrome):</b> tap “⋮” (three dots in the top corner) → “Add to Home screen” or “Install app”.",
+      guide_perm: "<b>Note:</b> allow your browser permission to create home screen shortcuts if prompted. Once installed, the app works offline.",
+      guide_feat_t: "🌿 Features & Tips",
+      guide_f1: "<b>Color coding:</b> teal = watering, sand = fertilizing, coral = treatment (with product name).",
+      guide_f2: "<b>Smart forecast:</b> after 2 waterings, your average rhythm is calculated and future dates are highlighted in light blue (including next year).",
+      guide_f3: "<b>Zones & sorting:</b> group plants by room/window, collapse folders, and move cards via <b>⇄</b>.",
+      guide_backup_warn: "<b>💾 Back up your data:</b> all logs are stored locally on your device. Clearing cache won't remove the icon, but <b>deleting the app icon or clearing “Site Data” will erase logs</b>. Periodically tap “📸 Snapshots” or “💾 Export”."
+
     }
   };
 
@@ -1049,7 +1162,7 @@
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
       const val = t(key);
-      if (typeof val === 'string') el.textContent = val;
+      if (typeof val === 'string') el.innerHTML = val;
     });
 
     const drugInput = document.getElementById('drugNameInput');
@@ -1066,7 +1179,10 @@
     renderCards();
   }
 
-  const currentYear = new Date().getFullYear();
+  const baseYear = new Date().getFullYear();
+  let selectedYear = baseYear;
+
+  //selectedYear
   let selectedMonth = new Date().getMonth();
   let selectedCardType = 'Растение';
   let activeEdit = null;
@@ -1329,7 +1445,7 @@
 
   function getTreatmentsListHTML(card) {
     const treatments = [];
-    const prefix = `${currentYear}-${selectedMonth}-`;
+    const prefix = `${selectedYear}-${selectedMonth}-`;
     const monthsShort = t('months_short');
 
     for (const [key, ev] of Object.entries(card.events)) {
@@ -1355,13 +1471,33 @@
     return `<div class="treatments-box"><div class="treatments-title">${t('treatments_month')}</div><div class="treatments-list">${chips}</div></div>`;
   }
 
+    function openGuideModal() {
+    trackEvent('open_guide');
+    openModal('guideModal');
+  }
+
   function renderMonths() {
     const bar = document.getElementById('monthsBar');
     bar.innerHTML = '';
+
+    // Если мы в следующем году (например, 2027), показываем кнопку возврата в текущий год
+    if (selectedYear > baseYear) {
+      const prevYearBtn = document.createElement('button');
+      prevYearBtn.className = 'year-nav-btn';
+      prevYearBtn.textContent = `← ${baseYear}`;
+      prevYearBtn.onclick = () => {
+        selectedYear = baseYear;
+        selectedMonth = 11; // Возвращаемся на декабрь текущего года
+        renderMonths();
+        renderCards();
+      };
+      bar.appendChild(prevYearBtn);
+    }
+
     t('months').forEach((name, idx) => {
       const tab = document.createElement('button');
       tab.className = 'month-tab' + (idx === selectedMonth ? ' active' : '');
-      tab.textContent = name;
+      tab.textContent = selectedYear > baseYear ? `${name} '${String(selectedYear).slice(-2)}` : name;
       tab.onclick = () => {
         selectedMonth = idx;
         renderMonths();
@@ -1370,18 +1506,35 @@
       bar.appendChild(tab);
     });
 
+    // После декабря текущего года показываем кнопку перехода в следующий год
+    if (selectedYear === baseYear) {
+      const nextYearBtn = document.createElement('button');
+      nextYearBtn.className = 'year-nav-btn';
+      nextYearBtn.textContent = `${baseYear + 1} →`;
+      nextYearBtn.onclick = () => {
+        selectedYear = baseYear + 1;
+        selectedMonth = 0; // Открываем январь следующего года
+        renderMonths();
+        renderCards();
+      };
+      bar.appendChild(nextYearBtn);
+    }
+
     setTimeout(() => {
       const activeTab = bar.querySelector('.active');
-      if (activeTab) activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      if (activeTab) {
+        activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
     }, 50);
   }
 
+
   function buildCalendarHTML(card, stats) {
-    const firstDay = new Date(currentYear, selectedMonth, 1).getDay();
+    const firstDay = new Date(selectedYear, selectedMonth, 1).getDay();
     const startOffset = (firstDay === 0 ? 6 : firstDay - 1);
-    const daysInMonth = new Date(currentYear, selectedMonth + 1, 0).getDate();
+    const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
     const weekdays = t('weekdays');
-    const predictedDays = getPredictedDaysInMonth(card, stats, currentYear, selectedMonth);
+    const predictedDays = getPredictedDaysInMonth(card, stats, selectedYear, selectedMonth);
 
     let html = `<table class="calendar-table"><thead><tr>`;
     weekdays.forEach(w => html += `<th>${w}</th>`);
@@ -1392,7 +1545,7 @@
     let cellCount = startOffset;
     for (let day = 1; day <= daysInMonth; day++) {
       if (cellCount > 0 && cellCount % 7 === 0) html += `</tr><tr>`;
-      const key = `${currentYear}-${selectedMonth}-${day}`;
+      const key = `${selectedYear}-${selectedMonth}-${day}`;
       const ev = card.events[key] || {};
       const isPredicted = predictedDays.has(day);
 
@@ -1917,7 +2070,7 @@
   function openDayModal(cardId, day) {
     activeEdit = { cardId, day };
     const card = cards.find(c => c.id === cardId);
-    const key = `${currentYear}-${selectedMonth}-${day}`;
+    const key = `${selectedYear}-${selectedMonth}-${day}`;
     const ev = card.events[key] || {};
     const monthsGen = t('months_gen');
 
@@ -1951,7 +2104,7 @@
   document.getElementById('saveDayBtn').onclick = () => {
     if (!activeEdit) return;
     const card = cards.find(c => c.id === activeEdit.cardId);
-    const key = `${currentYear}-${selectedMonth}-${activeEdit.day}`;
+    const key = `${selectedYear}-${selectedMonth}-${activeEdit.day}`;
 
     const water = document.getElementById('chkWater').checked;
     const feed = document.getElementById('chkFeed').checked;
