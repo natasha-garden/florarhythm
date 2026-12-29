@@ -1263,6 +1263,7 @@
   function saveData() {
     localStorage.setItem('florarhythm_cards', JSON.stringify(cards));
     localStorage.setItem('florarhythm_zones', JSON.stringify(zones));
+    syncPushSchedule();
   }
 
   function saveSnapshots() {
@@ -1406,10 +1407,12 @@
     }
   }
     function enableBrowserNotifications() {
+    
     if (!('Notification' in window)) return;
     Notification.requestPermission().then(perm => {
       renderTopBanners();
       if (perm === 'granted') checkAndFireNotification(true);
+      syncPushSchedule();
     });
   }
 
@@ -2165,6 +2168,9 @@
   renderMonths();
   renderCards();
   checkAndFireNotification(false);
+  if ('Notification' in window && Notification.permission === 'granted') {
+    syncPushSchedule();
+  }
 
 // Баннер согласия на аналитику (GDPR / Privacy)
   (function initConsentBanner() {
@@ -2199,6 +2205,53 @@
       banner.remove();
     };
   })();
+
+  const PUSH_WORKER_URL = 'https://florarhythm-push.kreker5310.workers.dev';
+  const VAPID_PUBLIC_KEY = 'BHnoqjOlRJeqjwX192FzLqN7TfDKXv-WHhesA7xCkIwAnmaYVv9n58l0Uf9gmjRPzhw-ePIcn2CDSRNRaBYC9gU';
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
+  }
+
+  // Вычисляет самую раннюю дату следующего полива среди всех растений
+  function getEarliestNextWaterDate() {
+    let earliest = null;
+    cards.forEach(card => {
+      const stats = analyzeWatering(card);
+      if (stats.avgDays && stats.lastDate) {
+        const targetMs = stats.lastDate.getTime() + (stats.avgDays + (stats.snoozeDays || 0)) * 24 * 60 * 60 * 1000;
+        const targetDate = new Date(targetMs);
+        const iso = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${String(targetDate.getDate()).padStart(2, '0')}`;
+        if (!earliest || iso < earliest) earliest = iso;
+      }
+    });
+    return earliest;
+  }
+
+  async function syncPushSchedule() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    if (Notification.permission !== 'granted') return;
+
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+      }
+      const nextWaterDate = getEarliestNextWaterDate();
+      await fetch(PUSH_WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subscription: sub, nextWaterDate, lang: currentLang })
+      });
+    } catch (e) {}
+  }
 
 </script>
 </body>
