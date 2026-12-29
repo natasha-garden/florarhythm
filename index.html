@@ -1260,11 +1260,12 @@
     if (changed) saveData();
   }
 
-  function saveData() {
+      function saveData() {
     localStorage.setItem('florarhythm_cards', JSON.stringify(cards));
     localStorage.setItem('florarhythm_zones', JSON.stringify(zones));
-    syncPushSchedule();
+    if (typeof syncPushSchedule === 'function') syncPushSchedule();
   }
+
 
   function saveSnapshots() {
     localStorage.setItem('florarhythm_snapshots', JSON.stringify(snapshots));
@@ -2172,14 +2173,14 @@
     syncPushSchedule();
   }
 
-// Баннер согласия на аналитику (GDPR / Privacy)
+  // Баннер согласия на аналитику (GDPR / Privacy)
   (function initConsentBanner() {
     const consent = localStorage.getItem('florarhythm_consent');
-    if (consent) return; // Выбор уже сделан
+    if (consent) return;
 
     const banner = document.createElement('div');
     banner.style.cssText = 'position:fixed; bottom:92px; left:16px; right:16px; max-width:448px; margin:0 auto; background:#ffffff; border:1.5px solid #c7d4b6; border-radius:18px; padding:12px 14px; box-shadow:0 6px 20px rgba(45,54,36,0.14); z-index:40; font-size:12.5px; color:#2d3624; display:flex; flex-direction:column; gap:8px;';
-    
+
     const text = currentLang === 'ru'
       ? '🌱 Мы используем анонимную статистику (Google Analytics), чтобы улучшать приложение. Ваши записи о растениях никуда не передаются.'
       : '🌱 We use anonymous analytics (Google Analytics) to improve the app. Your plant logs never leave your device.';
@@ -2206,6 +2207,7 @@
     };
   })();
 
+  // Синхронизация ближайшей даты полива с Cloudflare Worker
   const PUSH_WORKER_URL = 'https://florarhythm-push.kreker5310.workers.dev';
   const VAPID_PUBLIC_KEY = 'BHnoqjOlRJeqjwX192FzLqN7TfDKXv-WHhesA7xCkIwAnmaYVv9n58l0Uf9gmjRPzhw-ePIcn2CDSRNRaBYC9gU';
 
@@ -2216,7 +2218,6 @@
     return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
   }
 
-  // Вычисляет самую раннюю дату следующего полива среди всех растений
   function getEarliestNextWaterDate() {
     let earliest = null;
     cards.forEach(card => {
@@ -2252,7 +2253,6 @@
       });
     } catch (e) {}
   }
-
 </script>
 </body>
 </html>
