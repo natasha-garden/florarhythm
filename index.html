@@ -1407,7 +1407,8 @@
       box.appendChild(banner);
     }
   }
-  function enableBrowserNotifications() {
+  
+   function enableBrowserNotifications() {
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
@@ -1429,7 +1430,7 @@
       return;
     }
 
-    Notification.requestPermission().then(perm => {
+    Notification.requestPermission().then(function(perm) {
       renderTopBanners();
       if (perm === 'granted') {
         syncPushSchedule();
@@ -1438,8 +1439,8 @@
       } else {
         alert(t('notif_denied_hint'));
       }
-    }).catch(() => {
-      alert(t('notif_denied_hint'));
+    }).catch(function(err) {
+      alert('Notification error: ' + (err && err.message ? err.message : perm));
     });
   }
 
