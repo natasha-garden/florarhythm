@@ -1073,11 +1073,40 @@
   let deleteTarget = null;
   let cardToMoveZoneId = null;
 
+  // Оффлайн-очередь аналитики GA4
   function trackEvent(eventName, params = {}) {
-    if (typeof gtag === 'function') {
+    if (navigator.onLine && typeof gtag === 'function') {
       gtag('event', eventName, params);
+    } else {
+      const queue = JSON.parse(localStorage.getItem('florarhythm_ga_queue') || '[]');
+      queue.push({
+        name: eventName,
+        params: { ...params, offline_delayed: true },
+        ts: Date.now()
+      });
+      if (queue.length > 50) queue.shift(); // Лимит очереди
+      localStorage.setItem('florarhythm_ga_queue', JSON.stringify(queue));
     }
   }
+
+  function flushAnalyticsQueue() {
+    if (!navigator.onLine || typeof gtag !== 'function') return;
+    const queue = JSON.parse(localStorage.getItem('florarhythm_ga_queue') || '[]');
+    if (queue.length === 0) return;
+
+    queue.forEach(item => {
+      gtag('event', item.name, item.params);
+    });
+    localStorage.removeItem('florarhythm_ga_queue');
+  }
+
+  window.addEventListener('online', flushAnalyticsQueue);
+  window.addEventListener('load', () => {
+    flushAnalyticsQueue();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  });
 
   let cards = JSON.parse(localStorage.getItem('florarhythm_cards')) ||
               JSON.parse(localStorage.getItem('olive_garden_cards')) || [
